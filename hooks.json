@@ -1,0 +1,25 @@
+{
+  "workbench-memory-sync": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "./bin/workbench-hook SessionStart",
+        "timeout": 8
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "./bin/workbench-hook PreInvocation",
+        "timeout": 3
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "./bin/workbench-hook Stop",
+        "timeout": 8
+      }
+    ]
+  }
+}

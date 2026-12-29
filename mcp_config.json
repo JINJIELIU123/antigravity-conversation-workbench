@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "workbench": {
+      "command": "bash",
+      "args": ["${PLUGIN_ROOT}/bin/workbench-server", "--data-dir", "${PLUGIN_DATA}"]
+    }
+  }
+}

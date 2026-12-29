@@ -1,0 +1,3340 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>对话工作台</title>
+  <style>
+    :root {
+      --bg-1: var(--color-background-primary, #ffffff);
+      --bg-2: var(--color-background-secondary, #f5f6f8);
+      --bg-3: var(--color-background-tertiary, #eceef2);
+      --bg-info: var(--color-background-info, #e8f1ff);
+      --bg-ok: var(--color-background-success, #e7f6ec);
+      --bg-warn: var(--color-background-warning, #fff5e0);
+      --bg-bad: var(--color-background-danger, #fdecec);
+      --fg-1: var(--color-text-primary, #1f2328);
+      --fg-2: var(--color-text-secondary, #59636e);
+      --fg-3: var(--color-text-tertiary, #818b98);
+      --fg-info: var(--color-text-info, #0969da);
+      --fg-ok: var(--color-text-success, #1a7f37);
+      --fg-warn: var(--color-text-warning, #9a6700);
+      --fg-bad: var(--color-text-danger, #cf222e);
+      --bd-1: var(--color-border-primary, #d1d9e0);
+      --bd-2: var(--color-border-secondary, #e6ebf0);
+      --accent: var(--color-ring-primary, #2563eb);
+      --font: var(--font-sans, -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Text", "Segoe UI", sans-serif);
+      --radius: 8px;
+      --radius-sm: 6px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-1);
+      color: var(--fg-1);
+      font-family: var(--font);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-height: 480px;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px 0;
+      border-bottom: 1px solid var(--bd-2);
+      background: var(--bg-1);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 650;
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      width: 100%;
+      margin-top: 8px;
+    }
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--fg-2);
+      font: inherit;
+      font-weight: 500;
+      padding: 7px 10px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--fg-1); }
+    .tab-btn.active {
+      color: var(--fg-info);
+      border-bottom-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border: 1px solid var(--bd-1);
+      background: var(--bg-1);
+      color: var(--fg-1);
+      font: inherit;
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .btn:hover { background: var(--bg-2); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { filter: brightness(0.94); background: var(--accent); }
+    .btn-danger { color: var(--fg-bad); }
+    .btn-danger:hover { background: var(--bg-bad); border-color: var(--fg-bad); }
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--fg-2);
+      padding: 2px 6px;
+    }
+    .btn-ghost:hover { background: var(--bg-3); color: var(--fg-1); }
+    .btn-xs { font-size: 11px; padding: 2px 6px; border-radius: 5px; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--bd-1);
+      background: var(--bg-1);
+      color: var(--fg-1);
+      font: inherit;
+      font-size: 12px;
+      padding: 6px 9px;
+      border-radius: var(--radius-sm);
+      outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+    }
+    .textarea { resize: vertical; min-height: 76px; font-family: inherit; }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--bg-3);
+      color: var(--fg-2);
+      white-space: nowrap;
+    }
+    .pill.good { background: var(--bg-ok); color: var(--fg-ok); }
+    .pill.warning { background: var(--bg-warn); color: var(--fg-warn); }
+    .pill.critical { background: var(--bg-bad); color: var(--fg-bad); }
+    .pill.info { background: var(--bg-info); color: var(--fg-info); }
+
+    .health-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+    .health-dot.good { background: #16a34a; }
+    .health-dot.warning { background: #d97706; }
+    .health-dot.critical { background: #dc2626; }
+
+    /* Main Content Area */
+    .main {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .panel {
+      display: none;
+      flex: 1;
+      overflow: hidden;
+      flex-direction: column;
+    }
+    .panel.active { display: flex; }
+
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px 16px;
+    }
+
+    /* Split layout for wide global view */
+    .split-layout {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+    .split-left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+    }
+    .split-right {
+      display: none;
+      width: 44%;
+      max-width: 560px;
+      border-left: 1px solid var(--bd-2);
+      overflow-y: auto;
+      padding: 12px;
+      background: var(--bg-2);
+    }
+    @media (min-width: 860px) {
+      .split-right { display: block; }
+    }
+
+    /* Toolbars */
+    .toolbar {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--bd-2);
+      background: var(--bg-2);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .chips {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      border: 1px solid var(--bd-1);
+      background: var(--bg-1);
+      color: var(--fg-2);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--bg-info);
+      color: var(--fg-info);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Tree nodes */
+    .tree-group {
+      margin-bottom: 6px;
+    }
+    .folder-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 7px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      user-select: none;
+      font-weight: 600;
+      color: var(--fg-1);
+      background: var(--bg-2);
+      border: 1px solid var(--bd-2);
+    }
+    .folder-row:hover { border-color: var(--bd-1); }
+    .folder-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .folder-children {
+      margin-left: 14px;
+      padding-left: 8px;
+      border-left: 1px dashed var(--bd-1);
+      margin-top: 4px;
+    }
+    .chevron {
+      display: inline-block;
+      width: 12px;
+      text-align: center;
+      font-size: 10px;
+      color: var(--fg-3);
+      transition: transform 0.12s;
+    }
+    .chevron.open { transform: rotate(90deg); }
+
+    .conv-card {
+      padding: 7px 9px;
+      border: 1px solid var(--bd-2);
+      border-radius: var(--radius-sm);
+      background: var(--bg-1);
+      margin-bottom: 5px;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .conv-card:hover { border-color: var(--bd-1); }
+    .conv-card.selected {
+      border-color: var(--accent);
+      background: var(--bg-info);
+    }
+    .conv-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .conv-title {
+      flex: 1;
+      min-width: 0;
+      font-weight: 550;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .conv-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--fg-3);
+      flex-wrap: wrap;
+    }
+    .conv-note {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--fg-2);
+      background: var(--bg-2);
+      padding: 3px 6px;
+      border-radius: 4px;
+    }
+    .conv-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Outline & Health */
+    .health-card {
+      border: 1px solid var(--bd-1);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      background: var(--bg-2);
+      margin-bottom: 10px;
+    }
+    .health-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .health-metrics {
+      display: flex;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--fg-2);
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .health-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-3);
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .health-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .health-bar-fill.good { background: #16a34a; }
+    .health-bar-fill.warning { background: #d97706; }
+    .health-bar-fill.critical { background: #dc2626; }
+
+    .turn-card {
+      border: 1px solid var(--bd-2);
+      border-radius: var(--radius);
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      background: var(--bg-1);
+    }
+    .turn-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      cursor: pointer;
+    }
+    .turn-num {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--bg-3);
+      color: var(--fg-2);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .turn-user {
+      flex: 1;
+      font-weight: 560;
+      min-width: 0;
+      word-break: break-word;
+    }
+    .turn-sub {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--fg-3);
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .turn-headings {
+      margin: 6px 0 0 0;
+      padding-left: 16px;
+      font-size: 12px;
+      color: var(--fg-2);
+    }
+    .turn-reply {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--fg-2);
+      background: var(--bg-2);
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    /* Memory cards */
+    .mem-card {
+      border: 1px solid var(--bd-2);
+      border-radius: var(--radius);
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      background: var(--bg-1);
+    }
+    .mem-card.pinned { border-color: var(--accent); }
+    .mem-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mem-title {
+      flex: 1;
+      font-weight: 600;
+      min-width: 120px;
+    }
+    .mem-body {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--fg-2);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .mem-foot {
+      margin-top: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--fg-3);
+    }
+
+    /* Form card */
+    .form-card {
+      border: 1px solid var(--bd-1);
+      background: var(--bg-2);
+      border-radius: var(--radius);
+      padding: 10px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    /* Segmented switcher & Branch Graph */
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--bd-1);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--bg-1);
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--fg-2);
+      font: inherit;
+      font-size: 11px;
+      padding: 3px 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .seg-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .branch-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      border: 1px solid var(--bd-2);
+      border-radius: var(--radius);
+      background: var(--bg-2);
+      margin-bottom: 10px;
+    }
+    .branch-pills {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .branch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--bd-1);
+      background: var(--bg-1);
+      color: var(--fg-1);
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.12s, border-color 0.12s, opacity 0.12s;
+    }
+    .branch-pill.active {
+      border-width: 1.5px;
+      font-weight: 600;
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.18);
+    }
+    .branch-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .status-pill {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .status-pill.exploring { background: var(--bg-info); color: var(--fg-info); }
+    .status-pill.decided { background: var(--bg-ok); color: var(--fg-ok); }
+    .status-pill.revisit { background: var(--bg-warn); color: var(--fg-warn); }
+    .status-pill.deferred { background: var(--bg-3); color: var(--fg-3); }
+    .status-pill.abandoned { background: var(--bg-bad); color: var(--fg-bad); text-decoration: line-through; }
+    .metro-card.abandoned-card { opacity: 0.72; border-style: dashed; }
+    .metro-card.abandoned-card .metro-card-label { text-decoration: line-through; color: var(--fg-2); }
+
+    /* Metro-rail layout */
+    .metro-wrap {
+      display: flex;
+      position: relative;
+      border: 1px solid var(--bd-2);
+      border-radius: var(--radius);
+      background: var(--bg-1);
+      overflow-x: auto;
+      padding: 6px 4px;
+    }
+    .metro-svg {
+      flex-shrink: 0;
+      display: block;
+    }
+    .metro-rows {
+      flex: 1;
+      min-width: 180px;
+      display: flex;
+      flex-direction: column;
+    }
+    .metro-row {
+      height: 60px;
+      padding: 4px 8px 4px 2px;
+      display: flex;
+      align-items: center;
+    }
+    .metro-card {
+      width: 100%;
+      height: 50px;
+      padding: 5px 9px;
+      border: 1px solid var(--bd-2);
+      border-radius: var(--radius-sm);
+      background: var(--bg-1);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      overflow: hidden;
+      transition: border-color 0.12s, background 0.12s, opacity 0.15s;
+    }
+    .metro-card:hover { border-color: var(--bd-1); background: var(--bg-2); }
+    .metro-card.selected { border-color: var(--accent); background: var(--bg-info); }
+    .metro-card.dim { opacity: 0.34; }
+    .metro-card-top {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+    .metro-card-label {
+      flex: 1;
+      min-width: 0;
+      font-weight: 560;
+      font-size: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .metro-card-sub {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      color: var(--fg-3);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .metro-collapsed-row {
+      height: 40px;
+      padding: 4px 8px 4px 2px;
+      display: flex;
+      align-items: center;
+    }
+    .metro-collapsed-btn {
+      width: 100%;
+      height: 30px;
+      padding: 0 10px;
+      border: 1px dashed var(--bd-1);
+      border-radius: var(--radius-sm);
+      background: var(--bg-2);
+      color: var(--fg-2);
+      font: inherit;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      text-align: left;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .metro-collapsed-btn:hover { border-color: var(--accent); color: var(--fg-1); background: var(--bg-info); }
+    .trunk-badge {
+      font-size: 10px;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: rgba(37, 99, 235, 0.14);
+      color: var(--fg-info);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .net-seg-hdr {
+      position: absolute;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--bg-1);
+      border: 1px solid var(--bd-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 158px;
+      z-index: 2;
+    }
+
+    /* 2D Pan/Zoom Network Graph */
+    .net-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 11px;
+      color: var(--fg-2);
+      flex-wrap: wrap;
+    }
+    .net-viewport {
+      position: relative;
+      border: 1px solid var(--bd-2);
+      border-radius: var(--radius);
+      background: var(--bg-2);
+      overflow: auto;
+      max-height: 460px;
+      min-height: 220px;
+      cursor: grab;
+    }
+    .net-viewport:active { cursor: grabbing; }
+    .net-canvas {
+      position: relative;
+      transform-origin: 0 0;
+    }
+    .net-svg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .net-col-hdr {
+      position: absolute;
+      top: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-1);
+      border: 1px solid var(--bd-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .net-node {
+      position: absolute;
+      width: 158px;
+      height: 58px;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--bd-1);
+      background: var(--bg-1);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      transition: transform 0.1s, opacity 0.15s, border-color 0.12s;
+    }
+    .net-node:hover { transform: translateY(-1px); }
+    .net-node.selected { box-shadow: 0 0 0 2px var(--accent); background: var(--bg-info); }
+    .net-node.dim { opacity: 0.3; }
+    .net-node-top {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+    }
+    .net-node-title {
+      font-size: 11.5px;
+      font-weight: 560;
+      line-height: 1.25;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    /* Node Inspector */
+    .inspector {
+      margin-top: 10px;
+      border: 1px solid var(--bd-1);
+      border-radius: var(--radius);
+      background: var(--bg-1);
+      padding: 10px 12px;
+    }
+    .inspector-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--fg-2);
+      margin-bottom: 8px;
+    }
+    .crumb {
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bg-3);
+      color: var(--fg-1);
+      cursor: pointer;
+    }
+    .crumb:hover { background: var(--bg-info); color: var(--fg-info); }
+    .crumb.current { background: var(--accent); color: #ffffff; font-weight: 600; }
+    /* Scrollable Outline Graph Shell + Collapsible Top Bar */
+    .outline-graph-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      padding: 8px 12px 10px;
+      gap: 8px;
+    }
+    .compact-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 6px 9px;
+      border: 1px solid var(--bd-2);
+      border-radius: var(--radius);
+      background: var(--bg-2);
+      flex-shrink: 0;
+    }
+    .mgmt-drawer {
+      border: 1px solid var(--bd-2);
+      border-radius: var(--radius);
+      background: var(--bg-2);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    #outline-container.graph-mode {
+      overflow: hidden;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .graph-split {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+    .graph-split-main {
+      flex: 1 1 54%;
+      min-height: 150px;
+      overflow-y: auto;
+    }
+    .graph-split-side {
+      flex: 0 1 46%;
+      min-height: 160px;
+      max-height: 48%;
+      overflow-y: auto;
+    }
+    .graph-split-side .inspector { margin-top: 0; }
+    @media (min-width: 900px) {
+      .graph-split {
+        flex-direction: row;
+        align-items: stretch;
+      }
+      .graph-split-main {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        overflow-y: auto;
+      }
+      .graph-split-side {
+        width: 360px;
+        flex: 0 0 360px;
+        height: 100%;
+        max-height: none;
+        overflow-y: auto;
+      }
+    }
+    .metro-card.side-card {
+      margin-left: 10px;
+      width: calc(100% - 10px);
+      background: var(--bg-2);
+    }
+    .metro-card.side-card.selected {
+      background: var(--bg-info);
+    }
+    .metro-collapsed-btn.side-card {
+      margin-left: 10px;
+      width: calc(100% - 10px);
+    }
+    .auto-follow-btn.on {
+      background: var(--bg-info);
+      color: var(--fg-info);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .rel-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--bd-1);
+      background: var(--bg-2);
+      color: var(--fg-1);
+      cursor: pointer;
+    }
+    .rel-chip.active {
+      background: var(--bg-info);
+      border-color: var(--accent);
+      color: var(--fg-info);
+      font-weight: 600;
+    }
+    .graph-legend {
+      display: flex;
+      gap: 10px;
+      font-size: 10.5px;
+      color: var(--fg-3);
+      flex-wrap: wrap;
+    }
+
+    /* Status / Empty */
+    .empty {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--fg-3);
+      font-size: 12px;
+    }
+    .statusbar {
+      border-top: 1px solid var(--bd-2);
+      padding: 5px 12px;
+      font-size: 11px;
+      color: var(--fg-3);
+      background: var(--bg-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .toast {
+      position: fixed;
+      bottom: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f2328;
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      z-index: 999;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      display: none;
+    }
+    .toast.show { display: block; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 500;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 620px;
+      max-height: 88vh;
+      background: var(--bg-1);
+      border: 1px solid var(--bd-1);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+    }
+    .modal-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--bd-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 650;
+    }
+    .modal-body {
+      padding: 12px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .modal-footer {
+      padding: 10px 14px;
+      border-top: 1px solid var(--bd-2);
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>对话工作台</span>
+        <span id="header-health" class="pill good" style="display:none;"></span>
+      </div>
+      <div class="header-actions">
+        <button id="btn-refresh" class="btn btn-xs" type="button" title="同步并刷新">刷新</button>
+        <button id="btn-open-handoff" class="btn btn-xs btn-primary" type="button">一键交接</button>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="tree" role="tab">树状对话</button>
+        <button class="tab-btn" data-tab="outline" role="tab">对话大纲</button>
+        <button class="tab-btn" data-tab="memory" role="tab">跨会话记忆</button>
+      </nav>
+    </header>
+
+    <main class="main">
+      <!-- Tab 1: Tree Conversation Manager -->
+      <section id="panel-tree" class="panel active">
+        <div class="toolbar">
+          <div class="toolbar-row">
+            <input id="tree-search" class="input" style="flex:1;min-width:120px;" type="search" placeholder="搜索标题、摘要、备注、标签…" />
+            <select id="tree-mode" class="select" style="width:auto;">
+              <option value="folders">自定义目录树</option>
+              <option value="workspace">按工作区</option>
+              <option value="tag">按标签</option>
+            </select>
+            <button id="btn-new-folder" class="btn btn-xs" type="button">+ 新建文件夹</button>
+          </div>
+          <div class="chips" id="tree-filters">
+            <button class="chip active" data-filter="all">全部</button>
+            <button class="chip" data-filter="pinned">置顶</button>
+            <button class="chip" data-filter="starred">星标</button>
+            <button class="chip" data-filter="archived">已归档</button>
+          </div>
+        </div>
+        <div class="split-layout">
+          <div class="split-left">
+            <div id="tree-container" class="scroll-area">
+              <div class="empty">正在加载对话…</div>
+            </div>
+          </div>
+          <aside id="split-preview" class="split-right">
+            <div class="empty">点击左侧任意对话查看大纲与备注</div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Tab 2: Conversation Outline -->
+      <section id="panel-outline" class="panel">
+        <div class="toolbar">
+          <div class="toolbar-row">
+            <select id="outline-select" class="select" style="flex:1;min-width:110px;"></select>
+            <button id="btn-auto-follow" class="btn btn-xs auto-follow-btn on" type="button" title="自动跟随主对话窗口切换">🔗 跟随</button>
+            <div class="seg" role="group" aria-label="大纲视图">
+              <button class="seg-btn" data-outline-view="queue" type="button">队列视图</button>
+              <button class="seg-btn active" data-outline-view="graph" type="button">分支网图</button>
+            </div>
+            <button id="btn-outline-reload" class="btn btn-xs" type="button">重载</button>
+          </div>
+          <input id="outline-filter" class="input" type="search" placeholder="筛选本对话中的提问、分支或要点…" />
+        </div>
+        <div id="outline-container" class="scroll-area">
+          <div class="empty">请选择一个对话查看大纲</div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Cross-session Memory -->
+      <section id="panel-memory" class="panel">
+        <div class="toolbar">
+          <div class="toolbar-row">
+            <input id="mem-search" class="input" style="flex:1;" type="search" placeholder="中英文混合检索记忆…" />
+            <button id="btn-mem-new" class="btn btn-xs btn-primary" type="button">+ 记录新记忆</button>
+          </div>
+          <div class="chips" id="mem-filters">
+            <button class="chip active" data-cat="all">全部</button>
+            <button class="chip" data-cat="handoff">交接</button>
+            <button class="chip" data-cat="decision">决策</button>
+            <button class="chip" data-cat="progress">进度</button>
+            <button class="chip" data-cat="pitfall">踩坑</button>
+            <button class="chip" data-cat="note">笔记</button>
+          </div>
+        </div>
+        <div id="memory-container" class="scroll-area">
+          <div id="mem-form-wrap" style="display:none;"></div>
+          <div id="mem-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="statusbar">
+      <span id="status-left">初始化中…</span>
+      <span id="status-right"></span>
+    </footer>
+  </div>
+
+  <!-- Handoff Modal -->
+  <div id="handoff-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <span>一键交接并换新对话</span>
+        <button id="btn-handoff-close" class="btn btn-ghost btn-xs" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <label style="font-size:12px;color:var(--fg-2);">交接标题</label>
+        <input id="handoff-title" class="input" type="text" />
+        <label style="font-size:12px;color:var(--fg-2);">交接摘要（可直接编辑）</label>
+        <textarea id="handoff-content" class="textarea" style="min-height:210px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;"></textarea>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;">
+          <input id="handoff-save-mem" type="checkbox" checked />
+          同时存入跨会话记忆（置顶，新对话自动召回）
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-handoff-copy" class="btn" type="button">仅保存并复制提示词</button>
+        <button id="btn-handoff-launch" class="btn btn-primary" type="button">保存并开启新对话</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+/*__EXT_APPS_BUNDLE__*/
+const { App, applyDocumentTheme, applyHostStyleVariables } = window.__MCP_EXT_APPS__ || {};
+
+const CAT_LABELS = {
+  handoff: "交接",
+  decision: "决策",
+  progress: "进度",
+  pitfall: "踩坑",
+  note: "笔记",
+};
+
+const REL_LABELS = {
+  root: "起点",
+  follow_up: "继续深入",
+  branch_from: "回溯分支",
+  new_topic: "分支探讨",
+  merge_back: "汇回主干",
+  pivot: "推翻转折",
+  related: "交叉关联",
+};
+
+const BRANCH_STATUS_LABELS = {
+  active: "进行中",
+  merged: "已汇回",
+  closed: "已终结",
+  abandoned: "已废弃",
+};
+
+const STATUS_LABELS = {
+  exploring: "探索中",
+  decided: "已敲定",
+  revisit: "待回溯",
+  deferred: "暂缓",
+  abandoned: "已废弃",
+};
+
+const SOURCE_LABELS = {
+  auto: "自动分析",
+  ai: "AI 梳理",
+  user: "手动编辑",
+};
+
+const state = {
+  tab: "tree",
+  treeMode: "folders",
+  treeFilter: "all",
+  treeSearch: "",
+  memCat: "all",
+  memSearch: "",
+  outlineFilter: "",
+  outlineView: "graph",
+  graphLayout: "rail",
+  branchBarExpanded: false,
+  showRelatedEdges: false,
+  autoFollowActive: true,
+  hostConvId: "",
+  lastPolledSig: "",
+  collapseInitializedForConv: new Set(),
+  collapseConcluded: false,
+  expandedCollapsedBranches: new Set(),
+  selectedBranchId: "all",
+  selectedTurnIndex: null,
+  focusNodeTurn: null,
+  editingNode: false,
+  editRelatedDraft: new Set(),
+  editMergedDraft: new Set(),
+  showFullReplyInInspector: false,
+  graphZoom: 1,
+  folders: [],
+  conversations: [],
+  memories: [],
+  activeConvId: "",
+  selectedConvId: "",
+  expandedFolders: new Set(["__unfiled__"]),
+  expandedConvId: "",
+  expandedTurns: new Set(),
+  outlineCache: new Map(),
+  canLiveSync: false,
+  syncNote: "",
+  caps: {},
+  editingMem: null,
+  handoffConvId: "",
+};
+
+let app = null;
+let toastTimer = null;
+
+function esc(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function fmtTime(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso).slice(0, 10);
+  const diff = (Date.now() - d.getTime()) / 1000;
+  if (diff < 60) return "刚刚";
+  if (diff < 3600) return `${Math.floor(diff / 60)} 分钟前`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)} 小时前`;
+  if (diff < 86400 * 7) return `${Math.floor(diff / 86400)} 天前`;
+  return `${d.getMonth() + 1}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function fmtTokens(n) {
+  const v = Number(n || 0);
+  if (v >= 1000) return `${(v / 1000).toFixed(1)}k`;
+  return String(v);
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function setStatus(left, right) {
+  if (left !== undefined) document.getElementById("status-left").textContent = left;
+  if (right !== undefined) document.getElementById("status-right").textContent = right;
+}
+
+function applySnapshot(snap) {
+  if (!snap || typeof snap !== "object") return;
+  if (Array.isArray(snap.folders)) state.folders = snap.folders;
+  if (Array.isArray(snap.conversations)) state.conversations = snap.conversations;
+  if (Array.isArray(snap.memories)) state.memories = snap.memories;
+  if (snap.active_conversation_id) {
+    state.activeConvId = snap.active_conversation_id;
+    if (!state.selectedConvId) state.selectedConvId = snap.active_conversation_id;
+  }
+  state.canLiveSync = Boolean(snap.can_live_sync);
+  state.syncNote = String(snap.sync_note || "");
+  if (snap.tab && ["tree", "outline", "memory"].includes(snap.tab)) {
+    switchTab(snap.tab, false);
+  }
+  // Auto-expand top-level folders on initial load
+  if (state.expandedFolders.size <= 1) {
+    state.folders.forEach((f) => {
+      if (!f.parent_id) state.expandedFolders.add(f.id);
+    });
+  }
+  updateHeaderHealth();
+  renderAll();
+  const st = snap.stats || {};
+  setStatus(
+    `${st.total_conversations ?? state.conversations.length} 对话 · ${st.total_folders ?? state.folders.length} 文件夹 · ${st.total_memories ?? state.memories.length} 记忆`,
+    state.canLiveSync ? "已连接实时同步" : "本地扫描模式"
+  );
+}
+
+async function callTool(name, args = {}) {
+  if (!app) throw new Error("未连接到宿主");
+  const res = await app.callServerTool({ name, arguments: args });
+  if (res?.isError) {
+    const t = res?.content?.[0]?.text || "工具调用失败";
+    throw new Error(t);
+  }
+  return res?.structuredContent || {};
+}
+
+async function refreshState(sync = true) {
+  setStatus("正在刷新…");
+  try {
+    const snap = await callTool("app_get_state", { sync, include_archived: true });
+    applySnapshot(snap);
+  } catch (err) {
+    setStatus(`刷新失败：${err.message}`);
+    toast(err.message);
+  }
+}
+
+async function loadOutline(convId, force = false) {
+  if (!convId) return null;
+  if (!force && state.outlineCache.has(convId)) return state.outlineCache.get(convId);
+  try {
+    const outline = await callTool("app_get_outline", { conversation_id: convId });
+    state.outlineCache.set(convId, outline);
+    return outline;
+  } catch (err) {
+    toast(`读取大纲失败：${err.message}`);
+    return null;
+  }
+}
+
+function updateHeaderHealth() {
+  const badge = document.getElementById("header-health");
+  const conv = state.conversations.find((c) => c.id === state.activeConvId);
+  if (!conv || !conv.health) {
+    badge.style.display = "none";
+    return;
+  }
+  badge.style.display = "inline-flex";
+  badge.className = `pill ${conv.health.level}`;
+  badge.textContent = `${conv.turn_count}轮 · ${conv.health.label}`;
+  badge.title = conv.health.hint || "";
+}
+
+function switchTab(tab, triggerOutlineLoad = true) {
+  state.tab = tab;
+  document.querySelectorAll(".tab-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.tab === tab);
+  });
+  document.querySelectorAll(".panel").forEach((p) => {
+    p.classList.toggle("active", p.id === `panel-${tab}`);
+  });
+  if (tab === "outline" && triggerOutlineLoad) {
+    const target = state.selectedConvId || state.activeConvId || state.conversations[0]?.id || "";
+    if (target) {
+      state.selectedConvId = target;
+      renderOutlineSelect();
+      loadOutline(target).then(() => renderOutline());
+    }
+  }
+}
+
+function getFilteredConversations() {
+  const q = state.treeSearch.trim().toLowerCase();
+  return state.conversations.filter((c) => {
+    if (state.treeFilter === "pinned" && !c.pinned) return false;
+    if (state.treeFilter === "starred" && !c.starred) return false;
+    if (state.treeFilter === "archived" && !c.archived) return false;
+    if (state.treeFilter === "all" && c.archived) return false;
+    if (q) {
+      const hay = [
+        c.display_title, c.title, c.summary, c.custom_note,
+        c.workspace_name, ...(c.tags || []), c.id,
+      ].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderConvCard(c) {
+  const isSel = c.id === state.selectedConvId;
+  const isExp = c.id === state.expandedConvId;
+  const h = c.health || { level: "good", label: "良好", hint: "" };
+  const folderOptions = [`<option value="">（未归类）</option>`]
+    .concat(
+      state.folders.map(
+        (f) => `<option value="${esc(f.id)}" ${c.folder_id === f.id ? "selected" : ""}>${esc(f.name)}</option>`
+      )
+    )
+    .join("");
+  const tagBadges = (c.tags || [])
+    .slice(0, 3)
+    .map((t) => `<span class="pill">${esc(t)}</span>`)
+    .join("");
+
+  return `
+    <div class="conv-card ${isSel ? "selected" : ""}" data-conv-id="${esc(c.id)}">
+      <div class="conv-head" data-act="select-conv" data-id="${esc(c.id)}">
+        <span class="health-dot ${esc(h.level)}" title="${esc(h.hint)}"></span>
+        <span class="conv-title" title="${esc(c.display_title)}">${c.pinned ? "📌 " : ""}${c.starred ? "⭐ " : ""}${esc(c.display_title)}</span>
+        <span class="pill ${esc(h.level)}">${c.turn_count || 0}轮</span>
+      </div>
+      <div class="conv-meta">
+        <span>${fmtTime(c.update_time)}</span>
+        ${c.step_count ? `<span>· ${c.step_count}步</span>` : ""}
+        ${c.latest_input_tokens ? `<span>· ${fmtTokens(c.latest_input_tokens)} tok</span>` : ""}
+        ${c.workspace_name ? `<span>· ${esc(c.workspace_name)}</span>` : ""}
+        ${tagBadges}
+      </div>
+      ${c.custom_note ? `<div class="conv-note">📝 ${esc(c.custom_note)}</div>` : ""}
+      <div class="conv-actions">
+        <button class="btn btn-xs" data-act="open-graph" data-id="${esc(c.id)}">分支图</button>
+        <button class="btn btn-xs" data-act="open-outline" data-id="${esc(c.id)}">队列</button>
+        <button class="btn btn-xs" data-act="toggle-expand" data-id="${esc(c.id)}">${isExp ? "收起操作" : "管理"}</button>
+        <button class="btn btn-xs" data-act="handoff-conv" data-id="${esc(c.id)}">交接</button>
+      </div>
+      ${
+        isExp
+          ? `
+        <div class="form-card" style="margin-top:7px;margin-bottom:0;padding:8px;">
+          <div class="toolbar-row">
+            <select class="select" style="flex:1;" data-role="move-folder" data-id="${esc(c.id)}">${folderOptions}</select>
+            <button class="btn btn-xs" data-act="toggle-pin" data-id="${esc(c.id)}">${c.pinned ? "取消置顶" : "置顶"}</button>
+            <button class="btn btn-xs" data-act="toggle-star" data-id="${esc(c.id)}">${c.starred ? "取消星标" : "标星"}</button>
+            <button class="btn btn-xs" data-act="toggle-archive" data-id="${esc(c.id)}">${c.archived ? "取消归档" : "归档"}</button>
+          </div>
+          <div class="toolbar-row">
+            <input class="input" style="flex:1;" data-role="rename-input" data-id="${esc(c.id)}" value="${esc(c.title || c.display_title)}" placeholder="重命名标题" />
+            <button class="btn btn-xs btn-primary" data-act="save-rename" data-id="${esc(c.id)}">改名</button>
+          </div>
+          <div class="toolbar-row">
+            <input class="input" style="flex:1;" data-role="note-input" data-id="${esc(c.id)}" value="${esc(c.custom_note || "")}" placeholder="添加本地备注…" />
+            <button class="btn btn-xs" data-act="save-note" data-id="${esc(c.id)}">存备注</button>
+          </div>
+        </div>`
+          : ""
+      }
+    </div>
+  `;
+}
+
+function renderFolderNode(folder, byFolder, allChildrenMap) {
+  const isOpen = state.expandedFolders.has(folder.id);
+  const subFolders = allChildrenMap.get(folder.id) || [];
+  const convs = byFolder.get(folder.id) || [];
+  const totalCount = convs.length + subFolders.reduce((acc, sf) => acc + countFolderTree(sf.id, byFolder, allChildrenMap), 0);
+
+  return `
+    <div class="tree-group">
+      <div class="folder-row" data-act="toggle-folder" data-id="${esc(folder.id)}">
+        <span class="chevron ${isOpen ? "open" : ""}">▶</span>
+        <span class="folder-title">📁 ${esc(folder.name)}</span>
+        <span class="pill">${totalCount}</span>
+        <button class="btn btn-ghost btn-xs" data-act="add-subfolder" data-id="${esc(folder.id)}" title="新建子文件夹">＋</button>
+        <button class="btn btn-ghost btn-xs" data-act="rename-folder" data-id="${esc(folder.id)}" title="重命名">✎</button>
+        <button class="btn btn-ghost btn-xs btn-danger" data-act="delete-folder" data-id="${esc(folder.id)}" title="删除">✕</button>
+      </div>
+      ${
+        isOpen
+          ? `<div class="folder-children">
+              ${subFolders.map((sf) => renderFolderNode(sf, byFolder, allChildrenMap)).join("")}
+              ${convs.map((c) => renderConvCard(c)).join("")}
+              ${!subFolders.length && !convs.length ? `<div style="font-size:11px;color:var(--fg-3);padding:4px 6px;">空文件夹</div>` : ""}
+            </div>`
+          : ""
+      }
+    </div>
+  `;
+}
+
+function countFolderTree(fid, byFolder, allChildrenMap) {
+  const direct = (byFolder.get(fid) || []).length;
+  const subs = allChildrenMap.get(fid) || [];
+  return direct + subs.reduce((acc, sf) => acc + countFolderTree(sf.id, byFolder, allChildrenMap), 0);
+}
+
+function renderTree() {
+  const box = document.getElementById("tree-container");
+  const convs = getFilteredConversations();
+
+  if (state.treeMode === "folders") {
+    const byFolder = new Map();
+    const unfiled = [];
+    const folderIds = new Set(state.folders.map((f) => f.id));
+    for (const c of convs) {
+      if (c.folder_id && folderIds.has(c.folder_id)) {
+        if (!byFolder.has(c.folder_id)) byFolder.set(c.folder_id, []);
+        byFolder.get(c.folder_id).push(c);
+      } else {
+        unfiled.push(c);
+      }
+    }
+    const childrenMap = new Map();
+    const roots = [];
+    for (const f of state.folders) {
+      if (f.parent_id && folderIds.has(f.parent_id)) {
+        if (!childrenMap.has(f.parent_id)) childrenMap.set(f.parent_id, []);
+        childrenMap.get(f.parent_id).push(f);
+      } else {
+        roots.push(f);
+      }
+    }
+    let html = roots.map((r) => renderFolderNode(r, byFolder, childrenMap)).join("");
+    const unfiledOpen = state.expandedFolders.has("__unfiled__");
+    html += `
+      <div class="tree-group">
+        <div class="folder-row" data-act="toggle-folder" data-id="__unfiled__">
+          <span class="chevron ${unfiledOpen ? "open" : ""}">▶</span>
+          <span class="folder-title">未归类对话</span>
+          <span class="pill">${unfiled.length}</span>
+        </div>
+        ${
+          unfiledOpen
+            ? `<div class="folder-children">
+                ${unfiled.length ? unfiled.map(renderConvCard).join("") : `<div style="font-size:11px;color:var(--fg-3);padding:4px 6px;">暂无匹配对话</div>`}
+              </div>`
+            : ""
+        }
+      </div>
+    `;
+    box.innerHTML = html || `<div class="empty">暂无对话</div>`;
+  } else if (state.treeMode === "workspace") {
+    const groups = new Map();
+    for (const c of convs) {
+      const k = c.workspace_name || "未记录工作区";
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(c);
+    }
+    if (!groups.size) {
+      box.innerHTML = `<div class="empty">暂无匹配对话</div>`;
+    } else {
+      box.innerHTML = Array.from(groups.entries())
+        .sort((a, b) => b[1].length - a[1].length)
+        .map(([ws, list]) => {
+          const gid = `ws:${ws}`;
+          if (!state.expandedFolders.has(`__seen_${gid}`)) {
+            state.expandedFolders.add(`__seen_${gid}`);
+            state.expandedFolders.add(gid);
+          }
+          const open = state.expandedFolders.has(gid);
+          return `
+            <div class="tree-group">
+              <div class="folder-row" data-act="toggle-folder" data-id="${esc(gid)}">
+                <span class="chevron ${open ? "open" : ""}">▶</span>
+                <span class="folder-title">🗂 ${esc(ws)}</span>
+                <span class="pill">${list.length}</span>
+              </div>
+              ${open ? `<div class="folder-children">${list.map(renderConvCard).join("")}</div>` : ""}
+            </div>
+          `;
+        })
+        .join("");
+    }
+  } else {
+    const groups = new Map();
+    for (const c of convs) {
+      const ts = c.tags && c.tags.length ? c.tags : ["无标签"];
+      for (const t of ts) {
+        if (!groups.has(t)) groups.set(t, []);
+        groups.get(t).push(c);
+      }
+    }
+    if (!groups.size) {
+      box.innerHTML = `<div class="empty">暂无匹配对话</div>`;
+    } else {
+      box.innerHTML = Array.from(groups.entries())
+        .sort((a, b) => b[1].length - a[1].length)
+        .map(([tag, list]) => {
+          const gid = `tag:${tag}`;
+          if (!state.expandedFolders.has(`__seen_${gid}`)) {
+            state.expandedFolders.add(`__seen_${gid}`);
+            state.expandedFolders.add(gid);
+          }
+          const open = state.expandedFolders.has(gid);
+          return `
+            <div class="tree-group">
+              <div class="folder-row" data-act="toggle-folder" data-id="${esc(gid)}">
+                <span class="chevron ${open ? "open" : ""}">▶</span>
+                <span class="folder-title">🏷 ${esc(tag)}</span>
+                <span class="pill">${list.length}</span>
+              </div>
+              ${open ? `<div class="folder-children">${list.map(renderConvCard).join("")}</div>` : ""}
+            </div>
+          `;
+        })
+        .join("");
+    }
+  }
+  renderSplitPreview();
+}
+
+function renderSplitPreview() {
+  const pane = document.getElementById("split-preview");
+  const conv = state.conversations.find((c) => c.id === state.selectedConvId);
+  if (!conv) {
+    pane.innerHTML = `<div class="empty">点击左侧任意对话查看大纲与备注</div>`;
+    return;
+  }
+  const cached = state.outlineCache.get(conv.id);
+  const h = (cached?.health || conv.health || { level: "good", label: "良好", hint: "" });
+  const turns = cached?.turns || [];
+  pane.innerHTML = `
+    <div style="font-weight:650;font-size:14px;margin-bottom:6px;">${esc(conv.display_title)}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+      <span class="pill ${esc(h.level)}">${esc(h.label)} · ${conv.turn_count || 0}轮</span>
+      ${conv.workspace_name ? `<span class="pill">${esc(conv.workspace_name)}</span>` : ""}
+      <button class="btn btn-xs btn-primary" data-act="open-outline" data-id="${esc(conv.id)}">查看完整大纲</button>
+      <button class="btn btn-xs" data-act="handoff-conv" data-id="${esc(conv.id)}">一键交接</button>
+    </div>
+    ${conv.custom_note ? `<div class="conv-note" style="margin-bottom:10px;">📝 ${esc(conv.custom_note)}</div>` : ""}
+    ${
+      cached
+        ? `<div style="font-size:12px;font-weight:600;margin-bottom:6px;color:var(--fg-2);">对话脉络（共 ${turns.length} 轮）</div>
+           ${turns.slice(-8).map((t) => `
+             <div class="turn-card" style="padding:7px 9px;margin-bottom:6px;">
+               <div style="font-weight:560;font-size:12px;">#${t.turn_index} ${esc(t.user_preview)}</div>
+               ${t.headings?.length ? `<div style="font-size:11px;color:var(--fg-2);margin-top:3px;">${t.headings.slice(0, 3).map((x) => "• " + esc(x)).join("<br/>")}</div>` : ""}
+             </div>`).join("")}`
+        : `<div class="empty">点击「查看完整大纲」加载逐轮目录…</div>`
+    }
+  `;
+}
+
+function renderOutlineSelect() {
+  const sel = document.getElementById("outline-select");
+  if (!state.conversations.length) {
+    sel.innerHTML = `<option value="">暂无对话</option>`;
+    return;
+  }
+  sel.innerHTML = state.conversations
+    .map(
+      (c) =>
+        `<option value="${esc(c.id)}" ${c.id === state.selectedConvId ? "selected" : ""}>[${c.turn_count || 0}轮] ${esc(c.display_title)}</option>`
+    )
+    .join("");
+}
+
+function syncOutlineViewBtns() {
+  document.querySelectorAll("[data-outline-view]").forEach((b) => {
+    b.classList.toggle("active", b.dataset.outlineView === state.outlineView);
+  });
+}
+
+function getAncestorChain(turnIdx, nodeMap) {
+  const chain = [];
+  const seen = new Set();
+  let cur = turnIdx;
+  while (cur != null && nodeMap.has(cur) && !seen.has(cur)) {
+    seen.add(cur);
+    chain.push(cur);
+    cur = nodeMap.get(cur).parent_turn;
+  }
+  chain.reverse();
+  return chain;
+}
+
+function getFocusedConnectionInfo(graph, focusTurn) {
+  const nodes = graph.nodes || [];
+  const edges = graph.edges || [];
+  const nodeMap = new Map(nodes.map((n) => [Number(n.turn_index), n]));
+  const f = Number(focusTurn);
+  if (!nodeMap.has(f)) return null;
+
+  const hlNodes = new Set([f]);
+  const hlEdgeKeys = new Set();
+
+  // 1) Full upstream ancestor chain back to root
+  const chain = getAncestorChain(f, nodeMap);
+  chain.forEach((ti) => hlNodes.add(ti));
+  for (let i = 0; i < chain.length - 1; i++) {
+    const a = chain[i];
+    const b = chain[i + 1];
+    for (const e of edges) {
+      if (Number(e.from) === a && Number(e.to) === b) {
+        hlEdgeKeys.add(`${e.from}->${e.to}:${e.type}`);
+      }
+    }
+  }
+
+  // 2) All direct incident edges (parent, children, merge_back, related)
+  for (const e of edges) {
+    const fromT = Number(e.from);
+    const toT = Number(e.to);
+    if (fromT === f || toT === f) {
+      hlNodes.add(fromT);
+      hlNodes.add(toT);
+      hlEdgeKeys.add(`${e.from}->${e.to}:${e.type}`);
+    }
+  }
+
+  return { nodes: hlNodes, edgeKeys: hlEdgeKeys };
+}
+
+function getHighlightedSet(graph) {
+  const nodes = graph.nodes || [];
+  const nodeMap = new Map(nodes.map((n) => [Number(n.turn_index), n]));
+  const hl = new Set();
+  if (state.selectedBranchId && state.selectedBranchId !== "all") {
+    for (const n of nodes) {
+      if (n.branch_id === state.selectedBranchId) {
+        getAncestorChain(Number(n.turn_index), nodeMap).forEach((t) => hl.add(t));
+      }
+    }
+    return hl;
+  }
+  return null;
+}
+
+function buildGraphUpdateCache(cid, newGraph) {
+  const outline = state.outlineCache.get(cid);
+  if (outline) {
+    outline.graph = newGraph;
+    state.outlineCache.set(cid, outline);
+  }
+}
+
+function computeCompactLanes(graph) {
+  const branches = graph.branches || [];
+  const nodes = graph.nodes || [];
+  if (graph.layout && graph.layout.branch_lanes && Object.keys(graph.layout.branch_lanes).length) {
+    return graph.layout;
+  }
+  const trunk = branches.find((b) => b.is_trunk) || branches[0];
+  const trunkId = trunk ? trunk.id : "";
+  const rowByTurn = new Map(nodes.map((n, i) => [Number(n.turn_index), i]));
+  const branchLanes = {};
+  if (trunkId) branchLanes[trunkId] = 0;
+
+  const intervals = [];
+  for (const b of branches) {
+    if (b.id === trunkId) continue;
+    const rows = nodes.filter((n) => n.branch_id === b.id).map((n) => rowByTurn.get(Number(n.turn_index))).filter((x) => x != null);
+    if (!rows.length) {
+      branchLanes[b.id] = 1;
+      continue;
+    }
+    intervals.push({ id: b.id, start: Math.min(...rows), end: Math.max(...rows) });
+  }
+  intervals.sort((a, b) => a.start - b.start || a.end - b.end);
+  const laneEnds = [];
+  for (const iv of intervals) {
+    let slot = laneEnds.findIndex((end) => end < iv.start);
+    if (slot === -1) {
+      slot = laneEnds.length;
+      laneEnds.push(iv.end);
+    } else {
+      laneEnds[slot] = iv.end;
+    }
+    branchLanes[iv.id] = slot + 1;
+  }
+  const maxLane = Object.values(branchLanes).reduce((m, v) => Math.max(m, v), 0);
+  return { max_lane: maxLane, branch_lanes: branchLanes, branch_spans: {} };
+}
+
+function renderMetroRail(graph, turnMap, branchMap, highlightSet, focusInfo, q) {
+  const nodes = graph.nodes || [];
+  const branches = graph.branches || [];
+  const edges = graph.edges || [];
+  if (!nodes.length) return `<div class="empty">暂无轮次节点</div>`;
+
+  const trunkBranch = branches.find((b) => b.is_trunk) || branches[0];
+  const trunkId = trunkBranch.id;
+  const layout = computeCompactLanes(graph);
+  const branchLanes = layout.branch_lanes || {};
+  const maxLane = Number(layout.max_lane || 0);
+
+  // Build visible row items (supporting collapsible concluded side branches)
+  const items = [];
+  const seenCollapsed = new Set();
+  for (const n of nodes) {
+    const br = branchMap.get(n.branch_id) || trunkBranch;
+    const isConcluded = !br.is_trunk && (br.status === "merged" || br.status === "closed" || br.status === "abandoned");
+    const collapsed =
+      state.collapseConcluded &&
+      isConcluded &&
+      !state.expandedCollapsedBranches.has(br.id) &&
+      state.selectedBranchId !== br.id;
+    if (collapsed) {
+      if (!seenCollapsed.has(br.id)) {
+        seenCollapsed.add(br.id);
+        const bNodes = nodes.filter((x) => x.branch_id === br.id);
+        items.push({ kind: "collapsed", branch: br, nodes: bNodes, height: 40 });
+      }
+      continue;
+    }
+    items.push({ kind: "node", node: n, branch: br, height: 60 });
+  }
+
+  const laneW = 28;
+  const padX = 18;
+  const svgW = Math.max(54, padX * 2 + maxLane * laneW);
+
+  let curY = 0;
+  const posByTurn = new Map();
+  const rowPosByItem = [];
+  items.forEach((it) => {
+    const cy = curY + it.height / 2;
+    rowPosByItem.push(cy);
+    if (it.kind === "node") {
+      const l = branchLanes[it.node.branch_id] ?? 0;
+      posByTurn.set(Number(it.node.turn_index), {
+        x: padX + l * laneW,
+        y: cy,
+        lane: l,
+        color: it.branch.color || "#2563eb",
+        isTrunk: it.branch.id === trunkId,
+      });
+    } else {
+      const l = branchLanes[it.branch.id] ?? 1;
+      for (const bn of it.nodes) {
+        posByTurn.set(Number(bn.turn_index), {
+          x: padX + l * laneW,
+          y: cy,
+          lane: l,
+          color: it.branch.color || "#0891b2",
+          isTrunk: false,
+          collapsed: true,
+        });
+      }
+    }
+    curY += it.height;
+  });
+  const svgH = Math.max(60, curY);
+
+  // Draw continuous thick trunk spine (Lane 0) + recycled side-branch segments
+  const railParts = [];
+  const trunkPts = items
+    .map((it, idx) => (it.kind === "node" && it.branch.id === trunkId ? rowPosByItem[idx] : null))
+    .filter((y) => y != null);
+  if (trunkPts.length >= 2) {
+    railParts.push(
+      `<line x1="${padX}" y1="${trunkPts[0]}" x2="${padX}" y2="${trunkPts[trunkPts.length - 1]}" stroke="${esc(trunkBranch.color)}" stroke-width="3.0" stroke-opacity="0.28" />`
+    );
+  }
+  branches.forEach((b) => {
+    if (b.id === trunkId) return;
+    const l = branchLanes[b.id] ?? 1;
+    const x = padX + l * laneW;
+    const bYs = items
+      .map((it, idx) => {
+        if (it.kind === "node" && it.node.branch_id === b.id) return rowPosByItem[idx];
+        return null;
+      })
+      .filter((y) => y != null);
+    if (bYs.length >= 2) {
+      const dashRail = b.status === "abandoned" ? 'stroke-dasharray="4 3"' : "";
+      railParts.push(
+        `<line x1="${x}" y1="${bYs[0]}" x2="${x}" y2="${bYs[bYs.length - 1]}" stroke="${esc(b.color)}" stroke-width="2" ${dashRail} stroke-opacity="0.32" />`
+      );
+    }
+    if (b.status === "closed" && bYs.length >= 1) {
+      const capY = bYs[bYs.length - 1] + 13;
+      railParts.push(`<line x1="${x - 6}" y1="${capY}" x2="${x + 6}" y2="${capY}" stroke="${esc(b.color)}" stroke-width="2" stroke-opacity="0.65" />`);
+    }
+    if (b.status === "abandoned" && bYs.length >= 1) {
+      const capY = bYs[bYs.length - 1] + 13;
+      railParts.push(
+        `<line x1="${x - 4.5}" y1="${capY - 4.5}" x2="${x + 4.5}" y2="${capY + 4.5}" stroke="#dc2626" stroke-width="1.8" stroke-opacity="0.85" />` +
+        `<line x1="${x + 4.5}" y1="${capY - 4.5}" x2="${x - 4.5}" y2="${capY + 4.5}" stroke="#dc2626" stroke-width="1.8" stroke-opacity="0.85" />`
+      );
+    }
+  });
+
+  // Edges (clean shoulder routing; weak related edges hidden unless toggled or touching selected/focused node)
+  const edgeParts = [];
+  const seenCollapsedEdge = new Set();
+  for (const e of edges) {
+    const eKey = `${e.from}->${e.to}:${e.type}`;
+    const isFocusEdge = focusInfo ? focusInfo.edgeKeys.has(eKey) : false;
+    if (e.type === "related") {
+      const touchesFocus =
+        state.focusNodeTurn != null &&
+        (Number(e.from) === state.focusNodeTurn || Number(e.to) === state.focusNodeTurn);
+      const touchesSel =
+        state.selectedTurnIndex != null &&
+        (Number(e.from) === state.selectedTurnIndex || Number(e.to) === state.selectedTurnIndex);
+      if (!state.showRelatedEdges && !touchesFocus && !touchesSel) continue;
+    }
+    const p1 = posByTurn.get(Number(e.from));
+    const p2 = posByTurn.get(Number(e.to));
+    if (!p1 || !p2) continue;
+    if (p1.collapsed && p2.collapsed && p1.y === p2.y) continue;
+    const dedupKey = `${p1.x},${p1.y}->${p2.x},${p2.y}:${e.type}`;
+    if (seenCollapsedEdge.has(dedupKey)) continue;
+    seenCollapsedEdge.add(dedupKey);
+
+    let isHL = !highlightSet || (highlightSet.has(Number(e.from)) && highlightSet.has(Number(e.to)));
+    if (focusInfo) isHL = isHL && isFocusEdge;
+    const opacity = isHL ? (e.type === "related" ? (isFocusEdge ? 0.85 : 0.55) : (isFocusEdge ? 1 : 0.92)) : 0.12;
+    let stroke = p2.color;
+    let dash = "";
+    let width = p1.isTrunk && p2.isTrunk ? 2.8 : 2.1;
+    let markerEnd = "";
+    if (e.type === "merge_back") {
+      stroke = p1.color || "#16a34a";
+      width = 2.0;
+      markerEnd = 'marker-end="url(#mr-merge)"';
+    } else if (e.type === "pivot") {
+      stroke = "#ea580c";
+      dash = 'stroke-dasharray="4 2"';
+      width = 2.1;
+    } else if (e.type === "branch_from") {
+      dash = 'stroke-dasharray="5 3"';
+      width = 2.0;
+    } else if (e.type === "new_topic") {
+      stroke = p2.color;
+      dash = 'stroke-dasharray="3 3"';
+      width = 1.9;
+    } else if (e.type === "related") {
+      stroke = "#16a34a";
+      dash = 'stroke-dasharray="2 4"';
+      width = 1.4;
+    }
+    if (focusInfo && isFocusEdge) width += 0.7;
+    if (p1.x === p2.x && e.type !== "related") {
+      edgeParts.push(`<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${esc(stroke)}" stroke-width="${width}" ${dash} stroke-opacity="${opacity}" ${markerEnd} />`);
+    } else if (e.type === "related") {
+      const curveX = svgW - 4;
+      edgeParts.push(`<path d="M ${p1.x} ${p1.y} C ${curveX} ${p1.y}, ${curveX} ${p2.y}, ${p2.x} ${p2.y}" fill="none" stroke="${esc(stroke)}" stroke-width="${width}" ${dash} stroke-opacity="${opacity}" />`);
+    } else if (e.type === "merge_back") {
+      const yTurn = p2.y - Math.min(28, Math.max(14, (p2.y - p1.y) * 0.45));
+      edgeParts.push(`<path d="M ${p1.x} ${p1.y} L ${p1.x} ${yTurn} C ${p1.x} ${p2.y - 10}, ${p2.x} ${p2.y - 18}, ${p2.x} ${p2.y}" fill="none" stroke="${esc(stroke)}" stroke-width="${width}" stroke-opacity="${opacity}" ${markerEnd} />`);
+    } else if (p2.y - p1.y > 70) {
+      // Git-Graph shoulder routing: kick out to target lane within 34px so line never cuts through intermediate dots
+      const sy = p1.y + 34;
+      edgeParts.push(`<path d="M ${p1.x} ${p1.y} C ${p1.x} ${p1.y + 20}, ${p2.x} ${p1.y + 10}, ${p2.x} ${sy} L ${p2.x} ${p2.y}" fill="none" stroke="${esc(stroke)}" stroke-width="${width}" ${dash} stroke-opacity="${opacity}" ${markerEnd} />`);
+    } else {
+      const midY = (p1.y + p2.y) / 2;
+      edgeParts.push(`<path d="M ${p1.x} ${p1.y} C ${p1.x} ${midY}, ${p2.x} ${midY}, ${p2.x} ${p2.y}" fill="none" stroke="${esc(stroke)}" stroke-width="${width}" ${dash} stroke-opacity="${opacity}" ${markerEnd} />`);
+    }
+  }
+
+  // Dots & geometric collapse capsules
+  const dotParts = items.map((it, idx) => {
+    const cy = rowPosByItem[idx];
+    if (it.kind === "collapsed") {
+      const l = branchLanes[it.branch.id] ?? 1;
+      const x = padX + l * laneW;
+      const cnt = it.nodes.length;
+      const capDim = focusInfo && !it.nodes.some((bn) => focusInfo.nodes.has(Number(bn.turn_index)));
+      return `
+        <g opacity="${capDim ? 0.24 : 1}">
+          <rect x="${x - 9}" y="${cy - 9}" width="18" height="18" rx="9" fill="var(--bg-1, #fff)" stroke="${esc(it.branch.color)}" stroke-width="2.2" />
+          <text x="${x}" y="${cy + 3.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${esc(it.branch.color)}">${cnt}</text>
+        </g>`;
+    }
+    const n = it.node;
+    const ti = Number(n.turn_index);
+    const p = posByTurn.get(ti);
+    const isSel = state.selectedTurnIndex === ti;
+    const isFocused = state.focusNodeTurn === ti;
+    const isDim = (highlightSet && !highlightSet.has(ti)) || (focusInfo && !focusInfo.nodes.has(ti));
+    const r = p.isTrunk ? (isSel ? 8.0 : 6.4) : (isSel ? 7.0 : 5.2);
+    const fill = n.status === "decided" || p.isTrunk ? p.color : "var(--bg-1, #fff)";
+    const halo = isFocused
+      ? `<circle cx="${p.x}" cy="${p.y}" r="${r + 3.5}" fill="none" stroke="${esc(p.color)}" stroke-width="3" stroke-opacity="0.35" />`
+      : "";
+    return `${halo}<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${fill}" stroke="${esc(p.color)}" stroke-width="${p.isTrunk ? 2.6 : 2.1}" opacity="${isDim ? 0.22 : 1}" />`;
+  });
+
+  const rowsHtml = items
+    .map((it) => {
+      if (it.kind === "collapsed") {
+        const b = it.branch;
+        const stTxt = BRANCH_STATUS_LABELS[b.status] || "已收口";
+        const turnNums = it.nodes.map((x) => "#" + x.turn_index).join(", ");
+        const capDim = focusInfo && !it.nodes.some((bn) => focusInfo.nodes.has(Number(bn.turn_index)));
+        return `
+          <div class="metro-collapsed-row">
+            <button type="button" class="metro-collapsed-btn side-card" data-act="expand-collapsed-branch" data-branch="${esc(b.id)}" style="border-left:3px solid ${esc(b.color)};${capDim ? "opacity:0.36;" : ""}">
+              <span>▸</span>
+              <span style="color:${esc(b.color)};font-weight:600;">${esc(b.name)}</span>
+              <span>· ${it.nodes.length}轮 (${turnNums}) · ${stTxt} · 点击展开</span>
+            </button>
+          </div>
+        `;
+      }
+      const n = it.node;
+      const ti = Number(n.turn_index);
+      const t = turnMap.get(ti) || {};
+      const br = it.branch;
+      const isTrunk = br.id === trunkId;
+      const isSel = state.selectedTurnIndex === ti;
+      const hay = [n.short_label, t.user_text, t.assistant_preview, ...(t.headings || []), br.name].join(" ").toLowerCase();
+      const missFilter = q && !hay.includes(q);
+      const isDim = (highlightSet && !highlightSet.has(ti)) || (focusInfo && !focusInfo.nodes.has(ti)) || missFilter;
+
+      let relBadge = "";
+      if (n.relation === "pivot") {
+        relBadge = `<span style="color:#ea580c;font-weight:600;">⚡ 转折${n.parent_turn != null ? " #" + n.parent_turn : ""}</span>`;
+      } else if (n.relation === "merge_back" || (n.merged_from_turns || []).length) {
+        const mList = (n.merged_from_turns || []).map((x) => "#" + x).join(",");
+        relBadge = `<span style="color:#16a34a;font-weight:600;">↩ 汇回${mList ? " " + mList : ""}</span>`;
+      } else if (n.relation === "branch_from" && n.parent_turn != null) {
+        relBadge = `<span style="color:#d97706;">↳ 回溯 #${n.parent_turn}</span>`;
+      } else if (n.relation === "new_topic" && n.parent_turn != null) {
+        relBadge = `<span style="color:${esc(br.color)};">↳ 源自 #${n.parent_turn}</span>`;
+      } else if (n.parent_turn != null && n.parent_turn < ti - 1) {
+        relBadge = `<span style="color:var(--fg-info);">↳ 接 #${n.parent_turn}</span>`;
+      }
+      const relCross = (n.related_turns || []).length
+        ? `<span style="color:#16a34a;">⇄ 关联 ${n.related_turns.map((x) => "#" + x).join(",")}</span>`
+        : "";
+      const isExpandedTemp = state.collapseConcluded && state.expandedCollapsedBranches.has(br.id);
+
+      const isAbandoned = n.status === "abandoned" || br.status === "abandoned";
+      return `
+        <div class="metro-row">
+          <div class="metro-card ${isTrunk ? "" : "side-card"} ${isAbandoned ? "abandoned-card" : ""} ${isSel ? "selected" : ""} ${isDim ? "dim" : ""}" data-act="select-graph-node" data-turn="${ti}" style="border-left:${isTrunk ? 3.5 : 3}px solid ${esc(br.color)};">
+            <div class="metro-card-top">
+              <span class="turn-num">#${ti}</span>
+              ${isTrunk ? `<span class="trunk-badge">主干</span>` : ""}
+              <span class="metro-card-label" title="${esc(n.short_label)}">${esc(n.short_label)}</span>
+              <span class="status-pill ${esc(n.status)}">${esc(STATUS_LABELS[n.status] || n.status)}</span>
+            </div>
+            <div class="metro-card-sub">
+              <span style="color:${esc(br.color)};">${esc(br.name.slice(0, 12))}</span>
+              ${relBadge}
+              ${relCross}
+              ${n.note ? `<span>· 📝</span>` : ""}
+              ${isExpandedTemp ? `<span style="margin-left:auto;color:var(--fg-info);cursor:pointer;" data-act="collapse-branch-back" data-branch="${esc(br.id)}">[收起]</span>` : ""}
+            </div>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  return `
+    <div class="metro-wrap">
+      <svg class="metro-svg" width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}">
+        <defs>
+          <marker id="mr-merge" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#16a34a"/></marker>
+        </defs>
+        ${railParts.join("")}
+        ${edgeParts.join("")}
+        ${dotParts.join("")}
+      </svg>
+      <div class="metro-rows">${rowsHtml}</div>
+    </div>
+  `;
+}
+
+function renderNetGraph(graph, turnMap, branchMap, highlightSet, focusInfo, q) {
+  const nodes = graph.nodes || [];
+  const branches = graph.branches || [];
+  const edges = graph.edges || [];
+  if (!nodes.length) return `<div class="empty">暂无轮次节点</div>`;
+
+  const trunkBranch = branches.find((b) => b.is_trunk) || branches[0];
+  const trunkId = trunkBranch.id;
+  const layout = computeCompactLanes(graph);
+  const branchLanes = layout.branch_lanes || {};
+  const maxLane = Number(layout.max_lane || 0);
+
+  const colW = 186;
+  const rowStep = 94;
+  const nodeW = 158;
+  const nodeH = 58;
+  const padX = 20;
+  const padTop = 44;
+
+  const canvasW = Math.max(380, padX * 2 + (maxLane + 1) * colW);
+  const canvasH = Math.max(240, padTop + nodes.length * rowStep + 26);
+
+  const posMap = new Map();
+  const seenBranchSeg = new Set();
+  const segHeaders = [];
+
+  nodes.forEach((n, rIdx) => {
+    const br = branchMap.get(n.branch_id) || trunkBranch;
+    const l = branchLanes[n.branch_id] ?? 0;
+    const x = padX + l * colW;
+    const y = padTop + rIdx * rowStep;
+    posMap.set(Number(n.turn_index), {
+      x,
+      y,
+      cx: x + nodeW / 2,
+      cy: y + nodeH / 2,
+      color: br.color || "#2563eb",
+      isTrunk: br.id === trunkId,
+    });
+    if (br.id !== trunkId && !seenBranchSeg.has(br.id)) {
+      seenBranchSeg.add(br.id);
+      const stIcon = br.status === "merged" ? "↩ " : br.status === "closed" ? "✓ " : "● ";
+      segHeaders.push(
+        `<div class="net-seg-hdr" style="left:${x}px;top:${y - 20}px;border-color:${esc(br.color)};color:${esc(br.color)};" title="${esc(br.name)}">${stIcon}${esc(br.name.slice(0, 14))}</div>`
+      );
+    }
+  });
+
+  // Top lane headers: Lane 0 = Main Trunk, Lane 1+ = Recycled Branch Lanes
+  const colHeaders = [`<div class="net-col-hdr" style="left:${padX}px;width:${nodeW}px;border-color:${esc(trunkBranch.color)};color:${esc(trunkBranch.color)};font-weight:700;">🌳 ${esc(trunkBranch.name)}</div>`];
+  for (let l = 1; l <= maxLane; l++) {
+    const x = padX + l * colW;
+    colHeaders.push(`<div class="net-col-hdr" style="left:${x}px;width:${nodeW}px;border-style:dashed;color:var(--fg-2);">分支泳道 ${l}（自动复用）</div>`);
+  }
+
+  const edgeSvgs = edges
+    .map((e) => {
+      const p1 = posMap.get(Number(e.from));
+      const p2 = posMap.get(Number(e.to));
+      if (!p1 || !p2) return "";
+      const eKey = `${e.from}->${e.to}:${e.type}`;
+      const isFocusEdge = focusInfo ? focusInfo.edgeKeys.has(eKey) : false;
+      let isHL = !highlightSet || (highlightSet.has(Number(e.from)) && highlightSet.has(Number(e.to)));
+      if (focusInfo) isHL = isHL && isFocusEdge;
+      const op = isHL ? (isFocusEdge ? 1 : 0.88) : 0.12;
+      let stroke = p2.color;
+      let dash = "";
+      let width = p1.isTrunk && p2.isTrunk ? 2.6 : 2.0;
+      let marker = "url(#arr-main)";
+      if (e.type === "merge_back") {
+        stroke = "#16a34a";
+        width = 2.2;
+        marker = "url(#arr-green)";
+      } else if (e.type === "pivot") {
+      stroke = "#ea580c";
+      dash = 'stroke-dasharray="4 2"';
+      width = 2.1;
+    } else if (e.type === "branch_from") {
+        stroke = "#d97706";
+        dash = 'stroke-dasharray="5 3"';
+        marker = "url(#arr-amber)";
+      } else if (e.type === "new_topic") {
+        stroke = p2.color;
+        dash = 'stroke-dasharray="3 3"';
+        marker = "url(#arr-gray)";
+      } else if (e.type === "related") {
+        stroke = "#16a34a";
+        dash = 'stroke-dasharray="2 4"';
+        marker = "url(#arr-green)";
+      }
+      if (focusInfo && isFocusEdge) width += 0.7;
+      const x1 = p1.cx;
+      const y1 = p1.y + nodeH;
+      const x2 = p2.cx;
+      const y2 = p2.y;
+      const midY = (y1 + y2) / 2;
+      return `<path d="M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}" fill="none" stroke="${stroke}" stroke-width="${width}" ${dash} opacity="${op}" marker-end="${marker}"><title>#${e.from} → #${e.to}（${esc(e.label || e.type)}）</title></path>`;
+    })
+    .join("");
+
+  const nodeCards = nodes
+    .map((n) => {
+      const ti = Number(n.turn_index);
+      const t = turnMap.get(ti) || {};
+      const br = branchMap.get(n.branch_id) || trunkBranch;
+      const p = posMap.get(ti);
+      const isSel = state.selectedTurnIndex === ti;
+      const hay = [n.short_label, t.user_text, t.assistant_preview, ...(t.headings || []), br.name].join(" ").toLowerCase();
+      const isDim = (highlightSet && !highlightSet.has(ti)) || (focusInfo && !focusInfo.nodes.has(ti)) || (q && !hay.includes(q));
+      return `
+        <div class="net-node ${isSel ? "selected" : ""} ${isDim ? "dim" : ""}" data-act="select-graph-node" data-turn="${ti}" style="left:${p.x}px;top:${p.y}px;border-color:${esc(br.color)};border-width:${p.isTrunk ? 2 : 1.5}px;" title="${esc(t.user_preview || n.short_label)}">
+          <div class="net-node-top">
+            <span class="turn-num">#${ti}</span>
+            ${p.isTrunk ? `<span class="trunk-badge">主干</span>` : ""}
+            <span class="status-pill ${esc(n.status)}">${esc(STATUS_LABELS[n.status] || n.status)}</span>
+          </div>
+          <div class="net-node-title">${esc(n.short_label)}</div>
+        </div>
+      `;
+    })
+    .join("");
+
+  const z = state.graphZoom;
+  return `
+    <div class="net-toolbar">
+      <div class="graph-legend">
+        <span>━ 主干/深入</span>
+        <span style="color:#d97706;">┅ 回溯</span>
+        <span style="color:#16a34a;">━ 汇回主干</span>
+        <span>共 ${maxLane + 1} 列泳道（自动复用）</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;">
+        <button class="btn btn-xs" data-act="zoom-graph" data-delta="-0.15" type="button">−</button>
+        <span style="min-width:38px;text-align:center;">${Math.round(z * 100)}%</span>
+        <button class="btn btn-xs" data-act="zoom-graph" data-delta="0.15" type="button">＋</button>
+        <button class="btn btn-xs" data-act="zoom-reset" type="button">100%</button>
+      </div>
+    </div>
+    <div class="net-viewport" id="net-viewport">
+      <div class="net-canvas" style="width:${canvasW}px;height:${canvasH}px;transform:scale(${z});">
+        <svg class="net-svg" width="${canvasW}" height="${canvasH}" viewBox="0 0 ${canvasW} ${canvasH}">
+          <defs>
+            <marker id="arr-main" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2563eb"/></marker>
+            <marker id="arr-amber" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#d97706"/></marker>
+            <marker id="arr-gray" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#94a3b8"/></marker>
+            <marker id="arr-green" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#16a34a"/></marker>
+          </defs>
+          ${edgeSvgs}
+        </svg>
+        ${colHeaders.join("")}
+        ${segHeaders.join("")}
+        ${nodeCards}
+      </div>
+    </div>
+  `;
+}
+
+function renderNodeInspector(cid, graph, turnMap, branchMap) {
+  const nodes = graph.nodes || [];
+  if (!nodes.length) return "";
+  const nodeMap = new Map(nodes.map((n) => [Number(n.turn_index), n]));
+  let selTurn = state.selectedTurnIndex;
+  if (selTurn == null || !nodeMap.has(selTurn)) {
+    selTurn = Number(nodes[nodes.length - 1].turn_index);
+    state.selectedTurnIndex = selTurn;
+  }
+  const n = nodeMap.get(selTurn);
+  const t = turnMap.get(selTurn) || {};
+  const br = branchMap.get(n.branch_id) || { id: "", name: "分支", color: "#2563eb" };
+  const chain = getAncestorChain(selTurn, nodeMap);
+  const children = nodes.filter((x) => Number(x.parent_turn) === selTurn).map((x) => Number(x.turn_index));
+  const canCtx = Boolean(state.caps?.updateModelContext);
+
+  const crumbsHtml = chain
+    .map((ti, idx) => {
+      const cls = ti === selTurn ? "crumb current" : "crumb";
+      const sep = idx < chain.length - 1 ? `<span>→</span>` : "";
+      return `<span class="${cls}" data-act="select-graph-node" data-turn="${ti}">#${ti}</span>${sep}`;
+    })
+    .join("");
+
+  let editorHtml = "";
+  if (state.editingNode) {
+    const brOptions = (graph.branches || [])
+      .map((b) => `<option value="${esc(b.id)}" ${b.id === n.branch_id ? "selected" : ""}>${b.is_trunk ? "🌳 [主干] " : ""}${esc(b.name)}</option>`)
+      .join("");
+    const parentOptions = [`<option value="">（无 / 起点）</option>`]
+      .concat(
+        nodes
+          .filter((x) => Number(x.turn_index) < selTurn)
+          .map((x) => `<option value="${x.turn_index}" ${Number(n.parent_turn) === Number(x.turn_index) ? "selected" : ""}>#${x.turn_index} ${esc(x.short_label.slice(0, 18))}</option>`)
+      )
+      .join("");
+    const relOptions = [
+      ["follow_up", "继续深入"],
+      ["merge_back", "汇回主干"],
+      ["pivot", "推翻转折"],
+      ["branch_from", "回溯分支"],
+      ["new_topic", "分支探讨"],
+      ["root", "起点"],
+    ]
+      .map(([k, v]) => `<option value="${k}" ${n.relation === k ? "selected" : ""}>${v}</option>`)
+      .join("");
+    const statusOptions = Object.entries(STATUS_LABELS)
+      .map(([k, v]) => `<option value="${k}" ${n.status === k ? "selected" : ""}>${v}</option>`)
+      .join("");
+    const mergedChips = nodes
+      .filter((x) => Number(x.turn_index) < selTurn)
+      .map((x) => {
+        const ti = Number(x.turn_index);
+        const active = state.editMergedDraft.has(ti);
+        return `<button type="button" class="rel-chip ${active ? "active" : ""}" data-act="toggle-edit-merged" data-turn="${ti}">#${ti}</button>`;
+      })
+      .join("");
+    const relatedChips = nodes
+      .filter((x) => Number(x.turn_index) !== selTurn)
+      .map((x) => {
+        const ti = Number(x.turn_index);
+        const active = state.editRelatedDraft.has(ti);
+        return `<button type="button" class="rel-chip ${active ? "active" : ""}" data-act="toggle-edit-related" data-turn="${ti}">#${ti}</button>`;
+      })
+      .join("");
+
+    editorHtml = `
+      <div class="form-card" style="margin-top:8px;margin-bottom:8px;">
+        <div style="font-weight:600;font-size:12px;">编辑节点 #${selTurn} 的关系与属性</div>
+        <input id="gn-label" class="input" value="${esc(n.short_label)}" placeholder="节点短标题" />
+        <div class="toolbar-row">
+          <select id="gn-branch" class="select" style="flex:1;">${brOptions}</select>
+          <select id="gn-status" class="select" style="width:96px;">${statusOptions}</select>
+        </div>
+        <div class="toolbar-row">
+          <select id="gn-parent" class="select" style="flex:1;">${parentOptions}</select>
+          <select id="gn-relation" class="select" style="width:106px;">${relOptions}</select>
+        </div>
+        <div style="font-size:11px;color:var(--fg-2);">汇回来源轮次（分支终结后汇入本节点）：</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">${mergedChips || `<span style="font-size:11px;color:var(--fg-3);">暂无更早轮次</span>`}</div>
+        <div style="font-size:11px;color:var(--fg-2);">交叉关联轮次（点击切换）：</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">${relatedChips || `<span style="font-size:11px;color:var(--fg-3);">暂无其他轮次</span>`}</div>
+        <input id="gn-note" class="input" value="${esc(n.note || "")}" placeholder="可选备注…" />
+        <div class="toolbar-row" style="justify-content:flex-end;">
+          <button type="button" class="btn btn-xs" data-act="cancel-edit-node">取消</button>
+          <button type="button" class="btn btn-xs btn-primary" data-act="save-edit-node" data-cid="${esc(cid)}" data-turn="${selTurn}">保存修改</button>
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="inspector">
+      <div class="inspector-head">
+        <span class="turn-num">#${selTurn}</span>
+        <span style="font-weight:650;flex:1;min-width:120px;">${esc(n.short_label)}</span>
+        <span class="branch-pill" style="border-color:${esc(br.color)};color:${esc(br.color)};cursor:default;">
+          <span class="branch-dot" style="background:${esc(br.color)};"></span>${esc(br.name)}
+        </span>
+        <span class="status-pill ${esc(n.status)}">${esc(STATUS_LABELS[n.status] || n.status)}</span>
+      </div>
+      <div class="breadcrumbs">
+        <span>脉络路径：</span>${crumbsHtml}
+        ${(n.merged_from_turns || []).length ? `<span style="margin-left:6px;color:#16a34a;">汇回：</span>${n.merged_from_turns.map((m) => `<span class="crumb" data-act="select-graph-node" data-turn="${m}">#${m}</span>`).join(" ")}` : ""}
+        ${children.length ? `<span style="margin-left:6px;">下游：</span>${children.map((c) => `<span class="crumb" data-act="select-graph-node" data-turn="${c}">#${c}</span>`).join(" ")}` : ""}
+        ${(n.related_turns || []).length ? `<span style="margin-left:6px;">关联：</span>${n.related_turns.map((r) => `<span class="crumb" data-act="select-graph-node" data-turn="${r}">#${r}</span>`).join(" ")}` : ""}
+      </div>
+      <div class="toolbar-row" style="margin-bottom:8px;">
+        ${canCtx ? `<button class="btn btn-xs btn-primary" data-act="branch-continue" data-cid="${esc(cid)}" data-turn="${selTurn}" type="button">从本轮继续分支探讨</button>` : ""}
+        <button class="btn btn-xs" data-act="start-edit-node" data-turn="${selTurn}" type="button">${state.editingNode ? "收起编辑" : "编辑关系/状态"}</button>
+        <button class="btn btn-xs" data-act="save-branch-mem" data-cid="${esc(cid)}" data-branch="${esc(br.id)}" type="button">存分支为记忆</button>
+        <button class="btn btn-xs btn-ghost" data-act="toggle-inspector-reply" type="button">${state.showFullReplyInInspector ? "收起回复" : "完整回复"}</button>
+      </div>
+      ${editorHtml}
+      ${n.note ? `<div class="conv-note" style="margin-bottom:6px;">📝 ${esc(n.note)}</div>` : ""}
+      <div style="font-size:12px;color:var(--fg-1);margin-bottom:4px;"><b>提问：</b>${esc(t.user_text || t.user_preview || "")}</div>
+      ${
+        t.headings?.length
+          ? `<ul class="turn-headings" style="margin-bottom:6px;">${t.headings.map((hd) => `<li>${esc(hd)}</li>`).join("")}</ul>`
+          : ""
+      }
+      ${
+        t.assistant_full || t.assistant_preview
+          ? `<div class="turn-reply" style="${state.showFullReplyInInspector ? "" : "max-height:92px;overflow:hidden;"}">${esc(state.showFullReplyInInspector ? t.assistant_full : t.assistant_preview)}</div>`
+          : ""
+      }
+    </div>
+  `;
+}
+
+function renderGraphView(cid, outline, q, healthHtml) {
+  const graph = outline.graph || { source: "auto", branches: [], nodes: [], edges: [] };
+  const branches = graph.branches || [];
+  const nodes = graph.nodes || [];
+  const turnMap = new Map((outline.turns || []).map((t) => [Number(t.turn_index), t]));
+  const branchMap = new Map(branches.map((b) => [b.id, b]));
+  if (state.selectedBranchId !== "all" && !branchMap.has(state.selectedBranchId)) {
+    state.selectedBranchId = "all";
+  }
+  const highlightSet = getHighlightedSet(graph);
+  const srcLabel = SOURCE_LABELS[graph.source] || "自动分析";
+  const h = outline.health || { level: "good", label: "良好", hint: "" };
+
+  const branchPills = [
+    `<button type="button" class="branch-pill ${state.selectedBranchId === "all" ? "active" : ""}" data-act="filter-branch" data-branch="all">全部 (${nodes.length})</button>`,
+  ]
+    .concat(
+      branches.map((b) => {
+        const cnt = nodes.filter((n) => n.branch_id === b.id).length;
+        const active = state.selectedBranchId === b.id;
+        const prefix = b.is_trunk ? "🌳 " : b.status === "merged" ? "↩ " : b.status === "closed" ? "✓ " : b.status === "abandoned" ? "✕ " : "";
+        return `
+          <button type="button" class="branch-pill ${active ? "active" : ""}" data-act="filter-branch" data-branch="${esc(b.id)}" style="${active ? `border-color:${esc(b.color)};` : b.is_trunk ? `border-color:${esc(b.color)};` : ""}" title="${b.is_trunk ? "主干分支" : esc(BRANCH_STATUS_LABELS[b.status] || b.status)} · 点击筛选并高亮祖先路径">
+            ${b.is_trunk ? "" : `<span class="branch-dot" style="background:${esc(b.color)};"></span>`}
+            <span>${prefix}${esc(b.name)} (${cnt})</span>
+          </button>`;
+      })
+    )
+    .join("");
+
+  const selBr = branchMap.get(state.selectedBranchId);
+  const activeBranchOps =
+    state.selectedBranchId !== "all" && selBr
+      ? `
+      <div class="toolbar-row" style="font-size:11px;">
+        <span style="color:var(--fg-2);">${selBr.is_trunk ? "主干操作：" : `分支状态(${BRANCH_STATUS_LABELS[selBr.status] || "进行中"})：`}</span>
+        ${!selBr.is_trunk && selBr.status !== "merged" ? `<button type="button" class="btn btn-xs btn-primary" data-act="merge-branch-trunk" data-cid="${esc(cid)}" data-branch="${esc(selBr.id)}">汇回主干</button>` : ""}
+        ${!selBr.is_trunk && selBr.status === "active" ? `<button type="button" class="btn btn-xs" data-act="set-branch-status" data-cid="${esc(cid)}" data-branch="${esc(selBr.id)}" data-status="closed">标记终结</button>` : ""}
+        ${!selBr.is_trunk && selBr.status !== "abandoned" ? `<button type="button" class="btn btn-xs btn-danger" data-act="set-branch-status" data-cid="${esc(cid)}" data-branch="${esc(selBr.id)}" data-status="abandoned">标记废弃</button>` : ""}
+        ${!selBr.is_trunk && selBr.status !== "active" ? `<button type="button" class="btn btn-xs" data-act="set-branch-status" data-cid="${esc(cid)}" data-branch="${esc(selBr.id)}" data-status="active">重新激活</button>` : ""}
+        <button type="button" class="btn btn-xs" data-act="rename-graph-branch" data-cid="${esc(cid)}" data-branch="${esc(selBr.id)}">重命名</button>
+        <button type="button" class="btn btn-xs" data-act="save-branch-mem" data-cid="${esc(cid)}" data-branch="${esc(selBr.id)}">存为记忆</button>
+        ${!selBr.is_trunk && branches.length > 1 ? `<button type="button" class="btn btn-xs btn-danger" data-act="delete-graph-branch" data-cid="${esc(cid)}" data-branch="${esc(selBr.id)}">删除</button>` : ""}
+      </div>`
+      : "";
+
+  const concludedCount = branches.filter((b) => !b.is_trunk && (b.status === "merged" || b.status === "closed" || b.status === "abandoned")).length;
+  const focusInfo = state.focusNodeTurn != null ? getFocusedConnectionInfo(graph, state.focusNodeTurn) : null;
+  if (state.focusNodeTurn != null && !focusInfo) state.focusNodeTurn = null;
+  const graphBody =
+    state.graphLayout === "net"
+      ? renderNetGraph(graph, turnMap, branchMap, highlightSet, focusInfo, q)
+      : renderMetroRail(graph, turnMap, branchMap, highlightSet, focusInfo, q);
+
+  return `
+    <div class="outline-graph-shell">
+      <div class="compact-bar">
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+          <div class="seg">
+            <button type="button" class="seg-btn ${state.graphLayout === "rail" ? "active" : ""}" data-act="set-graph-layout" data-layout="rail">轨道树</button>
+            <button type="button" class="seg-btn ${state.graphLayout === "net" ? "active" : ""}" data-act="set-graph-layout" data-layout="net">全景网图</button>
+          </div>
+          ${concludedCount > 0 && state.graphLayout === "rail" ? `<button type="button" class="btn btn-xs ${state.collapseConcluded ? "btn-primary" : ""}" data-act="toggle-collapse-concluded">${state.collapseConcluded ? "全部展开" : `折叠已收口 (${concludedCount})`}</button>` : ""}
+          ${state.graphLayout === "rail" ? `<button type="button" class="btn btn-xs ${state.showRelatedEdges ? "btn-primary" : ""}" data-act="toggle-related-edges" title="切换是否显示绿色交叉关联虚线">关联线</button>` : ""}
+          ${state.focusNodeTurn != null ? `<button type="button" class="btn btn-xs btn-primary" data-act="clear-focus-node" title="点击恢复全部高亮">聚焦 #${state.focusNodeTurn} ✕</button>` : ""}
+          <span class="pill ${esc(h.level)}" title="${esc(h.hint)}">${outline.turn_count}轮 · ${esc(h.label)}</span>
+        </div>
+        <button type="button" class="btn btn-xs ${state.branchBarExpanded ? "btn-primary" : ""}" data-act="toggle-branch-bar">
+          分支管理 (${branches.length}) ${state.branchBarExpanded ? "▴" : "▾"}
+        </button>
+      </div>
+      ${
+        state.branchBarExpanded
+          ? `<div class="mgmt-drawer">
+              ${healthHtml}
+              <div class="toolbar-row" style="justify-content:space-between;">
+                <span class="pill">${esc(srcLabel)}</span>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-xs" data-act="create-graph-branch" data-cid="${esc(cid)}">+ 新建分支</button>
+                  <button type="button" class="btn btn-xs btn-primary" data-act="ai-organize-graph" data-cid="${esc(cid)}">AI 梳理分支</button>
+                  <button type="button" class="btn btn-xs" data-act="reset-graph" data-cid="${esc(cid)}">重置</button>
+                </div>
+              </div>
+              <div class="branch-pills">${branchPills}</div>
+              ${activeBranchOps}
+            </div>`
+          : ""
+      }
+      <div class="graph-split">
+        <div class="graph-split-main" id="graph-scroll-main">${graphBody}</div>
+        <div class="graph-split-side" id="graph-scroll-side">${renderNodeInspector(cid, graph, turnMap, branchMap)}</div>
+      </div>
+    </div>
+  `;
+}
+
+function syncAutoFollowBtn() {
+  const btn = document.getElementById("btn-auto-follow");
+  if (!btn) return;
+  btn.classList.toggle("on", state.autoFollowActive);
+  btn.textContent = state.autoFollowActive ? "🔗 跟随" : "切回当前";
+  btn.title = state.autoFollowActive
+    ? "正在自动跟随主对话窗口切换"
+    : "已暂停跟随，点击切回当前主对话";
+}
+
+function renderOutline() {
+  syncOutlineViewBtns();
+  syncAutoFollowBtn();
+  renderOutlineSelect();
+  const box = document.getElementById("outline-container");
+  const cid = state.selectedConvId || state.activeConvId;
+  if (!cid) {
+    box.classList.remove("graph-mode");
+    box.innerHTML = `<div class="empty">请选择一个对话查看大纲</div>`;
+    return;
+  }
+  const outline = state.outlineCache.get(cid);
+  if (!outline) {
+    box.classList.remove("graph-mode");
+    box.innerHTML = `<div class="empty">正在解析对话大纲…</div>`;
+    return;
+  }
+  if (!outline.exists) {
+    box.classList.remove("graph-mode");
+    box.innerHTML = `<div class="empty">未找到该对话的 transcript.jsonl 日志文件</div>`;
+    return;
+  }
+
+  // Adaptive default collapse on first load of a conversation: >10 turns collapse concluded branches
+  if (!state.collapseInitializedForConv.has(cid)) {
+    state.collapseInitializedForConv.add(cid);
+    state.collapseConcluded = Number(outline.turn_count || 0) > 10;
+    state.expandedCollapsedBranches.clear();
+  }
+
+  const h = outline.health || { level: "good", label: "良好", hint: "" };
+  const pct = Math.min(100, Math.round(Math.max(outline.turn_count / 30, outline.latest_input_tokens / 180000) * 100));
+  const q = state.outlineFilter.trim().toLowerCase();
+
+  const healthHtml = `
+    <div class="health-card" style="margin-bottom:${state.outlineView === "graph" ? "2px" : "10px"};">
+      <div class="health-top">
+        <div>
+          <span class="pill ${esc(h.level)}">健康度：${esc(h.label)}</span>
+          <span style="font-size:12px;color:var(--fg-2);margin-left:6px;">${esc(h.hint)}</span>
+        </div>
+        <button class="btn btn-xs btn-primary" data-act="handoff-conv" data-id="${esc(cid)}">生成交接并换新对话</button>
+      </div>
+      <div class="health-metrics">
+        <span>轮数：<b>${outline.turn_count}</b></span>
+        <span>步骤：<b>${outline.step_count}</b></span>
+        <span>最近输入 Token：<b>${fmtTokens(outline.latest_input_tokens)}</b></span>
+        <span>日志大小：<b>${(outline.file_size_bytes / 1024).toFixed(1)} KB</b></span>
+      </div>
+      <div class="health-bar"><div class="health-bar-fill ${esc(h.level)}" style="width:${pct}%;"></div></div>
+    </div>
+  `;
+
+  if (state.outlineView === "graph") {
+    const prevMainScroll = document.getElementById("graph-scroll-main")?.scrollTop ?? 0;
+    const prevSideScroll = document.getElementById("graph-scroll-side")?.scrollTop ?? 0;
+    const prevNetScrollTop = document.getElementById("net-viewport")?.scrollTop ?? 0;
+    const prevNetScrollLeft = document.getElementById("net-viewport")?.scrollLeft ?? 0;
+
+    box.classList.add("graph-mode");
+    box.innerHTML = renderGraphView(cid, outline, q, healthHtml);
+
+    const nextMain = document.getElementById("graph-scroll-main");
+    if (nextMain) nextMain.scrollTop = prevMainScroll;
+    const nextSide = document.getElementById("graph-scroll-side");
+    if (nextSide) nextSide.scrollTop = prevSideScroll;
+    const nextNet = document.getElementById("net-viewport");
+    if (nextNet) {
+      nextNet.scrollTop = prevNetScrollTop;
+      nextNet.scrollLeft = prevNetScrollLeft;
+    }
+    return;
+  }
+
+  box.classList.remove("graph-mode");
+
+  const graph = outline.graph || { branches: [], nodes: [] };
+  const branchMap = new Map((graph.branches || []).map((b) => [b.id, b]));
+  const nodeMap = new Map((graph.nodes || []).map((n) => [Number(n.turn_index), n]));
+  const turns = (outline.turns || []).filter((t) => {
+    if (!q) return true;
+    const n = nodeMap.get(Number(t.turn_index));
+    const br = n ? branchMap.get(n.branch_id) : null;
+    const hay = [t.user_text, t.assistant_preview, ...(t.headings || []), br?.name || ""].join(" ").toLowerCase();
+    return hay.includes(q);
+  });
+  const canCtx = Boolean(state.caps?.updateModelContext);
+
+  box.innerHTML =
+    healthHtml +
+    (turns.length
+      ? turns
+          .map((t) => {
+            const key = `${cid}:${t.turn_index}`;
+            const open = state.expandedTurns.has(key);
+            const node = nodeMap.get(Number(t.turn_index));
+            const br = node ? branchMap.get(node.branch_id) : null;
+            return `
+              <div class="turn-card" style="${br ? `border-left:3px solid ${esc(br.color)};` : ""}">
+                <div class="turn-head" data-act="toggle-turn" data-key="${esc(key)}">
+                  <span class="turn-num">#${t.turn_index}</span>
+                  <div class="turn-user">${esc(open ? t.user_text : t.user_preview)}</div>
+                  ${node ? `<span class="status-pill ${esc(node.status)}">${esc(STATUS_LABELS[node.status] || node.status)}</span>` : ""}
+                </div>
+                <div class="turn-sub">
+                  ${br ? `<span class="branch-pill" style="border-color:${esc(br.color)};color:${esc(br.color)};cursor:pointer;" data-act="locate-in-graph" data-turn="${t.turn_index}"><span class="branch-dot" style="background:${esc(br.color)};"></span>${esc(br.name.slice(0, 14))}</span>` : ""}
+                  <span>${fmtTime(t.created_at)}</span>
+                  <span>· 工具调用 ${t.tool_calls} 次</span>
+                  ${t.max_input_tokens ? `<span>· ${fmtTokens(t.max_input_tokens)} tok</span>` : ""}
+                  <button class="btn btn-ghost btn-xs" data-act="toggle-turn" data-key="${esc(key)}">${open ? "收起" : "展开回复"}</button>
+                  <button class="btn btn-xs" data-act="locate-in-graph" data-turn="${t.turn_index}">分支图定位</button>
+                  ${canCtx ? `<button class="btn btn-xs" data-act="attach-turn" data-cid="${esc(cid)}" data-turn="${t.turn_index}">引用此轮</button>` : ""}
+                </div>
+                ${
+                  t.headings?.length
+                    ? `<ul class="turn-headings">${t.headings.map((hd) => `<li>${esc(hd)}</li>`).join("")}</ul>`
+                    : ""
+                }
+                ${
+                  open && t.assistant_full
+                    ? `<div class="turn-reply">${esc(t.assistant_full)}</div>`
+                    : !open && t.assistant_preview
+                      ? `<div class="turn-reply" style="max-height:76px;overflow:hidden;">${esc(t.assistant_preview)}</div>`
+                      : ""
+                }
+              </div>`;
+          })
+          .join("")
+      : `<div class="empty">没有匹配的对话轮次</div>`);
+}
+
+function renderMemForm() {
+  const wrap = document.getElementById("mem-form-wrap");
+  if (!state.editingMem) {
+    wrap.style.display = "none";
+    wrap.innerHTML = "";
+    return;
+  }
+  const m = state.editingMem;
+  wrap.style.display = "block";
+  wrap.innerHTML = `
+    <div class="form-card">
+      <div style="font-weight:600;font-size:12px;">${m.id ? "编辑记忆" : "记录新记忆"}</div>
+      <input id="mf-title" class="input" placeholder="记忆标题（例如：核心架构选型结论）" value="${esc(m.title || "")}" />
+      <div class="toolbar-row">
+        <select id="mf-cat" class="select" style="width:110px;">
+          ${Object.entries(CAT_LABELS)
+            .map(([k, v]) => `<option value="${k}" ${(m.category || "note") === k ? "selected" : ""}>${v}</option>`)
+            .join("")}
+        </select>
+        <input id="mf-tags" class="input" style="flex:1;" placeholder="标签（逗号分隔）" value="${esc(m.tags || "")}" />
+        <label style="font-size:12px;display:flex;align-items:center;gap:4px;">
+          <input id="mf-pinned" type="checkbox" ${m.pinned ? "checked" : ""} />置顶
+        </label>
+      </div>
+      <textarea id="mf-content" class="textarea" placeholder="记录核心结论、已改文件、坑点或下次接手说明…">${esc(m.content || "")}</textarea>
+      <div class="toolbar-row" style="justify-content:flex-end;">
+        <button id="mf-cancel" class="btn btn-xs" type="button">取消</button>
+        <button id="mf-save" class="btn btn-xs btn-primary" type="button">保存</button>
+      </div>
+    </div>
+  `;
+  document.getElementById("mf-cancel").onclick = () => {
+    state.editingMem = null;
+    renderMemForm();
+  };
+  document.getElementById("mf-save").onclick = async () => {
+    const title = document.getElementById("mf-title").value.trim();
+    const content = document.getElementById("mf-content").value.trim();
+    if (!title || !content) return toast("标题和内容不能为空");
+    try {
+      await callTool("app_save_memory", {
+        memory_id: m.id || undefined,
+        title,
+        content,
+        category: document.getElementById("mf-cat").value,
+        tags: document.getElementById("mf-tags").value.trim(),
+        pinned: document.getElementById("mf-pinned").checked,
+        project_key: m.project_key || "",
+        conversation_id: m.conversation_id || state.activeConvId || "",
+      });
+      state.editingMem = null;
+      toast("记忆已保存");
+      await reloadMemories();
+    } catch (err) {
+      toast(err.message);
+    }
+  };
+}
+
+async function reloadMemories() {
+  try {
+    const res = await callTool("app_search_memories", {
+      query: state.memSearch,
+      category: state.memCat,
+      limit: 60,
+    });
+    state.memories = res.memories || [];
+    renderMemories();
+  } catch (err) {
+    toast(err.message);
+  }
+}
+
+function renderMemories() {
+  renderMemForm();
+  const listEl = document.getElementById("mem-list");
+  const canCtx = Boolean(state.caps?.updateModelContext);
+  if (!state.memories.length) {
+    listEl.innerHTML = `<div class="empty">暂无匹配的跨会话记忆<br/>点击「+ 记录新记忆」或「一键交接」沉淀重要进度</div>`;
+    return;
+  }
+  listEl.innerHTML = state.memories
+    .map(
+      (m) => `
+      <div class="mem-card ${m.pinned ? "pinned" : ""}">
+        <div class="mem-head">
+          <span class="pill ${m.category === "handoff" ? "info" : m.category === "pitfall" ? "warning" : ""}">${esc(CAT_LABELS[m.category] || "笔记")}</span>
+          <span class="mem-title">${m.pinned ? "★ " : ""}${esc(m.title)}</span>
+          <button class="btn btn-ghost btn-xs" data-act="pin-mem" data-id="${esc(m.id)}">${m.pinned ? "取消置顶" : "置顶"}</button>
+          <button class="btn btn-ghost btn-xs" data-act="edit-mem" data-id="${esc(m.id)}">编辑</button>
+          <button class="btn btn-ghost btn-xs btn-danger" data-act="del-mem" data-id="${esc(m.id)}">删除</button>
+        </div>
+        <div class="mem-body">${esc(m.content)}</div>
+        <div class="mem-foot">
+          <span>${fmtTime(m.updated_at)}${m.tags ? ` · ${esc(m.tags)}` : ""}</span>
+          ${canCtx ? `<button class="btn btn-xs" data-act="inject-mem" data-id="${esc(m.id)}">注入当前对话</button>` : ""}
+        </div>
+      </div>`
+    )
+    .join("");
+}
+
+function renderAll() {
+  renderTree();
+  renderOutline();
+  renderMemories();
+}
+
+async function openHandoffModal(convId) {
+  const target = convId || state.selectedConvId || state.activeConvId || state.conversations[0]?.id || "";
+  if (!target) return toast("当前没有可交接的对话");
+  state.handoffConvId = target;
+  document.getElementById("handoff-modal").classList.add("open");
+  document.getElementById("handoff-title").value = "正在生成交接摘要…";
+  document.getElementById("handoff-content").value = "";
+  try {
+    const draft = await callTool("app_prepare_handoff", { conversation_id: target, save_memory: false });
+    document.getElementById("handoff-title").value = draft.title || "";
+    document.getElementById("handoff-content").value = draft.content || "";
+  } catch (err) {
+    toast(`生成失败：${err.message}`);
+  }
+}
+
+async function submitHandoff(launchNew) {
+  const title = document.getElementById("handoff-title").value.trim();
+  const content = document.getElementById("handoff-content").value.trim();
+  const saveMem = document.getElementById("handoff-save-mem").checked;
+  if (!title || !content) return toast("标题和内容不能为空");
+
+  try {
+    const canMsg = Boolean(state.caps?.message);
+    if (launchNew && canMsg) {
+      if (saveMem) {
+        await callTool("app_prepare_handoff", {
+          conversation_id: state.handoffConvId,
+          title,
+          content,
+          save_memory: true,
+          launch_via_api: false,
+        });
+      }
+      await app.sendMessage({
+        role: "user",
+        content: [{ type: "text", text: content }],
+        _meta: { "com.google.antigravity/message": { target: "new" } },
+      });
+      toast("已保存交接并开启新对话！");
+      document.getElementById("handoff-modal").classList.remove("open");
+      await reloadMemories();
+      return;
+    }
+
+    const res = await callTool("app_prepare_handoff", {
+      conversation_id: state.handoffConvId,
+      title,
+      content,
+      save_memory: saveMem,
+      launch_via_api: launchNew,
+    });
+    if (launchNew && res.launched) {
+      toast(`已开启新对话 ${res.new_conversation_id ? res.new_conversation_id.slice(0, 8) : ""}`);
+      document.getElementById("handoff-modal").classList.remove("open");
+      await refreshState(true);
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(content);
+      toast(res.launch_error ? `已保存并复制（${res.launch_error}）` : "已保存交接记忆并复制提示词");
+    } catch {
+      toast("已保存交接记忆（请手动全选复制提示词）");
+    }
+    if (!launchNew) document.getElementById("handoff-modal").classList.remove("open");
+    await reloadMemories();
+  } catch (err) {
+    toast(`操作失败：${err.message}`);
+  }
+}
+
+function bindEvents() {
+  document.querySelectorAll(".tab-btn").forEach((b) => {
+    b.addEventListener("click", () => switchTab(b.dataset.tab));
+  });
+  document.getElementById("btn-refresh").addEventListener("click", () => refreshState(true));
+  document.getElementById("btn-open-handoff").addEventListener("click", () => openHandoffModal());
+
+  document.getElementById("tree-search").addEventListener("input", (e) => {
+    state.treeSearch = e.target.value;
+    renderTree();
+  });
+  document.getElementById("tree-mode").addEventListener("change", (e) => {
+    state.treeMode = e.target.value;
+    renderTree();
+  });
+  document.querySelectorAll("#tree-filters .chip").forEach((ch) => {
+    ch.addEventListener("click", () => {
+      document.querySelectorAll("#tree-filters .chip").forEach((x) => x.classList.remove("active"));
+      ch.classList.add("active");
+      state.treeFilter = ch.dataset.filter;
+      renderTree();
+    });
+  });
+
+  document.getElementById("btn-new-folder").addEventListener("click", async () => {
+    const name = window.prompt("新建文件夹名称：");
+    if (!name || !name.trim()) return;
+    try {
+      const res = await callTool("app_manage_folder", { action: "create", name: name.trim() });
+      state.folders = res.folders || state.folders;
+      if (res.folder?.id) state.expandedFolders.add(res.folder.id);
+      renderTree();
+      toast("已创建文件夹");
+    } catch (err) {
+      toast(err.message);
+    }
+  });
+
+  document.getElementById("outline-select").addEventListener("change", async (e) => {
+    state.selectedConvId = e.target.value;
+    state.autoFollowActive = false;
+    state.selectedBranchId = "all";
+    state.selectedTurnIndex = null;
+    state.focusNodeTurn = null;
+    state.editingNode = false;
+    syncAutoFollowBtn();
+    await loadOutline(state.selectedConvId, false);
+    renderOutline();
+  });
+  document.getElementById("btn-auto-follow").addEventListener("click", async () => {
+    state.autoFollowActive = !state.autoFollowActive;
+    syncAutoFollowBtn();
+    if (state.autoFollowActive) {
+      await pollActiveConversation(true);
+      toast("已开启自动跟随当前主对话");
+    } else {
+      toast("已暂停自动跟随");
+    }
+  });
+  document.querySelectorAll("[data-outline-view]").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.outlineView = b.dataset.outlineView;
+      renderOutline();
+    });
+  });
+  document.getElementById("btn-outline-reload").addEventListener("click", async () => {
+    if (!state.selectedConvId) return;
+    await loadOutline(state.selectedConvId, true);
+    renderOutline();
+    toast("大纲已重载");
+  });
+  document.getElementById("outline-filter").addEventListener("input", (e) => {
+    state.outlineFilter = e.target.value;
+    renderOutline();
+  });
+
+  let memSearchTimer = null;
+  document.getElementById("mem-search").addEventListener("input", (e) => {
+    state.memSearch = e.target.value;
+    clearTimeout(memSearchTimer);
+    memSearchTimer = setTimeout(() => reloadMemories(), 200);
+  });
+  document.querySelectorAll("#mem-filters .chip").forEach((ch) => {
+    ch.addEventListener("click", () => {
+      document.querySelectorAll("#mem-filters .chip").forEach((x) => x.classList.remove("active"));
+      ch.classList.add("active");
+      state.memCat = ch.dataset.cat;
+      reloadMemories();
+    });
+  });
+  document.getElementById("btn-mem-new").addEventListener("click", () => {
+    state.editingMem = { category: "note", pinned: false, conversation_id: state.activeConvId };
+    renderMemForm();
+  });
+
+  document.getElementById("btn-handoff-close").addEventListener("click", () => {
+    document.getElementById("handoff-modal").classList.remove("open");
+  });
+  document.getElementById("btn-handoff-copy").addEventListener("click", () => submitHandoff(false));
+  document.getElementById("btn-handoff-launch").addEventListener("click", () => submitHandoff(true));
+
+  // Event delegation for dynamic cards & folder controls
+  document.body.addEventListener("change", async (e) => {
+    const moveSel = e.target.closest('select[data-role="move-folder"]');
+    if (moveSel) {
+      const id = moveSel.dataset.id;
+      const folderId = moveSel.value || null;
+      try {
+        await callTool("app_update_conversation", { conversation_id: id, folder_id: folderId });
+        const c = state.conversations.find((x) => x.id === id);
+        if (c) c.folder_id = folderId;
+        renderTree();
+        toast("已移入文件夹");
+      } catch (err) {
+        toast(err.message);
+      }
+    }
+  });
+
+  document.body.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-act]");
+    if (!btn) return;
+    const act = btn.dataset.act;
+    const id = btn.dataset.id;
+
+    if (["add-subfolder", "rename-folder", "delete-folder"].includes(act)) {
+      e.stopPropagation();
+    }
+
+    if (act === "toggle-folder") {
+      if (state.expandedFolders.has(id)) state.expandedFolders.delete(id);
+      else state.expandedFolders.add(id);
+      renderTree();
+    } else if (act === "add-subfolder") {
+      const name = window.prompt("子文件夹名称：");
+      if (!name || !name.trim()) return;
+      try {
+        const res = await callTool("app_manage_folder", { action: "create", name: name.trim(), parent_id: id });
+        state.folders = res.folders || state.folders;
+        state.expandedFolders.add(id);
+        if (res.folder?.id) state.expandedFolders.add(res.folder.id);
+        renderTree();
+      } catch (err) { toast(err.message); }
+    } else if (act === "rename-folder") {
+      const cur = state.folders.find((f) => f.id === id);
+      const name = window.prompt("重命名文件夹：", cur?.name || "");
+      if (!name || !name.trim()) return;
+      try {
+        const res = await callTool("app_manage_folder", { action: "rename", folder_id: id, name: name.trim() });
+        state.folders = res.folders || state.folders;
+        renderTree();
+      } catch (err) { toast(err.message); }
+    } else if (act === "delete-folder") {
+      if (!window.confirm("删除该文件夹？（内部对话会回到未归类，不会删除对话本身）")) return;
+      try {
+        const res = await callTool("app_manage_folder", { action: "delete", folder_id: id });
+        state.folders = res.folders || state.folders;
+        state.conversations.forEach((c) => { if (c.folder_id === id) c.folder_id = null; });
+        renderTree();
+      } catch (err) { toast(err.message); }
+    } else if (act === "select-conv") {
+      state.selectedConvId = id;
+      renderTree();
+      await loadOutline(id, false);
+      renderSplitPreview();
+    } else if (act === "open-graph") {
+      state.selectedConvId = id;
+      state.autoFollowActive = id === state.activeConvId;
+      state.outlineView = "graph";
+      state.selectedBranchId = "all";
+      state.selectedTurnIndex = null;
+      state.focusNodeTurn = null;
+      state.editingNode = false;
+      switchTab("outline", false);
+      await loadOutline(id, false);
+      renderOutline();
+    } else if (act === "open-outline") {
+      state.selectedConvId = id;
+      state.autoFollowActive = id === state.activeConvId;
+      state.outlineView = "queue";
+      switchTab("outline", false);
+      await loadOutline(id, false);
+      renderOutline();
+    } else if (act === "toggle-branch-bar") {
+      state.branchBarExpanded = !state.branchBarExpanded;
+      renderOutline();
+    } else if (act === "toggle-related-edges") {
+      state.showRelatedEdges = !state.showRelatedEdges;
+      renderOutline();
+    } else if (act === "locate-in-graph") {
+      const ti = Number(btn.dataset.turn);
+      state.outlineView = "graph";
+      state.selectedTurnIndex = ti;
+      state.focusNodeTurn = ti;
+      state.editingNode = false;
+      renderOutline();
+    } else if (act === "set-graph-layout") {
+      state.graphLayout = btn.dataset.layout;
+      renderOutline();
+    } else if (act === "zoom-graph") {
+      const delta = Number(btn.dataset.delta || 0);
+      state.graphZoom = Math.min(1.5, Math.max(0.6, Math.round((state.graphZoom + delta) * 100) / 100));
+      renderOutline();
+    } else if (act === "zoom-reset") {
+      state.graphZoom = 1;
+      renderOutline();
+    } else if (act === "filter-branch") {
+      state.selectedBranchId = btn.dataset.branch || "all";
+      if (state.selectedBranchId === "all") state.focusNodeTurn = null;
+      renderOutline();
+    } else if (act === "clear-focus-node") {
+      state.focusNodeTurn = null;
+      renderOutline();
+    } else if (act === "select-graph-node") {
+      const ti = Number(btn.dataset.turn);
+      const fromGraph = Boolean(btn.closest(".metro-card, .net-node"));
+      if (fromGraph && state.focusNodeTurn === ti) {
+        state.focusNodeTurn = null;
+      } else {
+        state.focusNodeTurn = ti;
+      }
+      state.selectedTurnIndex = ti;
+      state.editingNode = false;
+      state.showFullReplyInInspector = false;
+      renderOutline();
+    } else if (act === "toggle-inspector-reply") {
+      state.showFullReplyInInspector = !state.showFullReplyInInspector;
+      renderOutline();
+    } else if (act === "start-edit-node") {
+      const cid = state.selectedConvId || state.activeConvId;
+      const outline = state.outlineCache.get(cid);
+      const ti = Number(btn.dataset.turn);
+      const node = (outline?.graph?.nodes || []).find((x) => Number(x.turn_index) === ti);
+      state.editingNode = !state.editingNode;
+      state.editRelatedDraft = new Set((node?.related_turns || []).map(Number));
+      state.editMergedDraft = new Set((node?.merged_from_turns || []).map(Number));
+      renderOutline();
+    } else if (act === "cancel-edit-node") {
+      state.editingNode = false;
+      renderOutline();
+    } else if (act === "toggle-edit-merged") {
+      const ti = Number(btn.dataset.turn);
+      if (state.editMergedDraft.has(ti)) state.editMergedDraft.delete(ti);
+      else state.editMergedDraft.add(ti);
+      btn.classList.toggle("active", state.editMergedDraft.has(ti));
+    } else if (act === "toggle-edit-related") {
+      const ti = Number(btn.dataset.turn);
+      if (state.editRelatedDraft.has(ti)) state.editRelatedDraft.delete(ti);
+      else state.editRelatedDraft.add(ti);
+      btn.classList.toggle("active", state.editRelatedDraft.has(ti));
+    } else if (act === "save-edit-node") {
+      const cid = btn.dataset.cid;
+      const ti = Number(btn.dataset.turn);
+      const parentRaw = document.getElementById("gn-parent")?.value ?? "";
+      const payload = {
+        conversation_id: cid,
+        turn_index: ti,
+        short_label: document.getElementById("gn-label")?.value?.trim() || `第 ${ti} 轮`,
+        branch_id: document.getElementById("gn-branch")?.value,
+        status: document.getElementById("gn-status")?.value,
+        parent_turn: parentRaw === "" ? null : Number(parentRaw),
+        relation: document.getElementById("gn-relation")?.value,
+        merged_from_turns: Array.from(state.editMergedDraft),
+        related_turns: Array.from(state.editRelatedDraft),
+        note: document.getElementById("gn-note")?.value ?? "",
+      };
+      try {
+        const res = await callTool("app_save_graph_node", payload);
+        if (res.graph) buildGraphUpdateCache(cid, res.graph);
+        state.editingNode = false;
+        renderOutline();
+        toast(`已更新节点 #${ti}`);
+      } catch (err) { toast(err.message); }
+    } else if (act === "toggle-collapse-concluded") {
+      state.collapseConcluded = !state.collapseConcluded;
+      state.expandedCollapsedBranches.clear();
+      renderOutline();
+    } else if (act === "expand-collapsed-branch") {
+      state.expandedCollapsedBranches.add(btn.dataset.branch);
+      renderOutline();
+    } else if (act === "collapse-branch-back") {
+      e.stopPropagation();
+      state.expandedCollapsedBranches.delete(btn.dataset.branch);
+      renderOutline();
+    } else if (act === "set-branch-status") {
+      const cid = btn.dataset.cid;
+      const bid = btn.dataset.branch;
+      const status = btn.dataset.status;
+      try {
+        const res = await callTool("app_manage_graph_branch", { conversation_id: cid, action: "set_status", branch_id: bid, status });
+        if (res.graph) buildGraphUpdateCache(cid, res.graph);
+        renderOutline();
+        toast(`已标记为${BRANCH_STATUS_LABELS[status] || status}`);
+      } catch (err) { toast(err.message); }
+    } else if (act === "merge-branch-trunk") {
+      const cid = btn.dataset.cid;
+      const bid = btn.dataset.branch;
+      try {
+        const res = await callTool("app_manage_graph_branch", { conversation_id: cid, action: "merge_to_trunk", branch_id: bid });
+        if (res.graph) buildGraphUpdateCache(cid, res.graph);
+        renderOutline();
+        toast("已将该分支汇回主干");
+      } catch (err) { toast(err.message); }
+    } else if (act === "create-graph-branch") {
+      const cid = btn.dataset.cid;
+      const name = window.prompt("新建话题分支名称：");
+      if (!name || !name.trim()) return;
+      try {
+        const res = await callTool("app_manage_graph_branch", { conversation_id: cid, action: "create", name: name.trim() });
+        if (res.graph) buildGraphUpdateCache(cid, res.graph);
+        if (res.branch_id) state.selectedBranchId = res.branch_id;
+        renderOutline();
+        toast("已新建分支");
+      } catch (err) { toast(err.message); }
+    } else if (act === "rename-graph-branch") {
+      const cid = btn.dataset.cid;
+      const bid = btn.dataset.branch;
+      const outline = state.outlineCache.get(cid);
+      const cur = (outline?.graph?.branches || []).find((b) => b.id === bid);
+      const name = window.prompt("重命名分支：", cur?.name || "");
+      if (!name || !name.trim()) return;
+      try {
+        const res = await callTool("app_manage_graph_branch", { conversation_id: cid, action: "rename", branch_id: bid, name: name.trim() });
+        if (res.graph) buildGraphUpdateCache(cid, res.graph);
+        renderOutline();
+        toast("分支已重命名");
+      } catch (err) { toast(err.message); }
+    } else if (act === "delete-graph-branch") {
+      const cid = btn.dataset.cid;
+      const bid = btn.dataset.branch;
+      if (!window.confirm("删除该分支？（节点会安全归入首个保留分支，不会删除任何对话内容）")) return;
+      try {
+        const res = await callTool("app_manage_graph_branch", { conversation_id: cid, action: "delete", branch_id: bid });
+        if (res.graph) buildGraphUpdateCache(cid, res.graph);
+        state.selectedBranchId = "all";
+        renderOutline();
+        toast("分支已删除");
+      } catch (err) { toast(err.message); }
+    } else if (act === "reset-graph") {
+      const cid = btn.dataset.cid;
+      if (!window.confirm("丢弃当前手动/AI 调整，重新按自动规则分析分支图？")) return;
+      try {
+        const res = await callTool("app_reset_graph", { conversation_id: cid });
+        if (res.graph) buildGraphUpdateCache(cid, res.graph);
+        state.selectedBranchId = "all";
+        state.editingNode = false;
+        renderOutline();
+        toast("已重置分支图");
+      } catch (err) { toast(err.message); }
+    } else if (act === "save-branch-mem") {
+      const cid = btn.dataset.cid;
+      const bid = btn.dataset.branch;
+      try {
+        await callTool("app_save_branch_memory", { conversation_id: cid, branch_id: bid, category: "progress", pinned: false });
+        toast("已保存整条分支为跨会话记忆");
+        await reloadMemories();
+      } catch (err) { toast(err.message); }
+    } else if (act === "branch-continue") {
+      const cid = btn.dataset.cid;
+      const ti = Number(btn.dataset.turn);
+      const outline = state.outlineCache.get(cid);
+      const graph = outline?.graph || { nodes: [], branches: [] };
+      const nodeMap = new Map((graph.nodes || []).map((n) => [Number(n.turn_index), n]));
+      const turnMap = new Map((outline?.turns || []).map((t) => [Number(t.turn_index), t]));
+      const chain = getAncestorChain(ti, nodeMap);
+      const lines = [`[从第 #${ti} 轮继续分支探讨]`, `脉络路径：${chain.map((x) => "#" + x).join(" → ")}`, ""];
+      for (const x of chain) {
+        const xn = nodeMap.get(x);
+        const xt = turnMap.get(x);
+        lines.push(`- #${x} ${xn?.short_label || ""}：${(xt?.assistant_preview || xt?.user_preview || "").slice(0, 180)}`);
+      }
+      lines.push("", "请基于上述分支脉络继续深入探讨我的下一个问题。");
+      try {
+        await app.updateModelContext({
+          content: [{
+            type: "text",
+            text: lines.join("\n"),
+            _meta: { "com.google.antigravity/ui": { label: `分支 #${ti} 脉络` } },
+          }],
+        });
+        toast(`已将分支 #${ti} 脉络注入输入框`);
+      } catch (err) { toast(err.message); }
+    } else if (act === "ai-organize-graph") {
+      const cid = btn.dataset.cid;
+      const prompt = `请先调用 workbench 的 get_conversation_outline（conversation_id="${cid}"）读取全部轮次 #1..#N，然后按「主干 + 支线收口」原则整理：指定 br_1 为主干（is_trunk=true），将核心推进/结论/汇总节点放回主干；支线讨论结束时标记 status="merged"（并通过 merged_from_turns / relation="merge_back" 汇回主干）或 status="closed"，最后调用 save_outline_graph 保存。`;
+      if (state.caps?.message && app) {
+        try {
+          await app.sendMessage({
+            role: "user",
+            content: [{ type: "text", text: prompt }],
+          });
+          toast("已发送「AI 梳理分支」指令到当前对话");
+        } catch (err) { toast(err.message); }
+      } else {
+        try {
+          await navigator.clipboard.writeText(prompt);
+          toast("已复制「AI 梳理分支」指令，请粘贴到对话发送");
+        } catch {
+          toast("请在对话中发送：帮我梳理这个对话的分支结构");
+        }
+      }
+    } else if (act === "toggle-expand") {
+      state.expandedConvId = state.expandedConvId === id ? "" : id;
+      renderTree();
+    } else if (act === "handoff-conv") {
+      openHandoffModal(id);
+    } else if (act === "toggle-pin" || act === "toggle-star" || act === "toggle-archive") {
+      const c = state.conversations.find((x) => x.id === id);
+      if (!c) return;
+      const key = act === "toggle-pin" ? "pinned" : act === "toggle-star" ? "starred" : "archived";
+      const val = !c[key];
+      try {
+        await callTool("app_update_conversation", { conversation_id: id, [key]: val });
+        c[key] = val;
+        renderTree();
+        toast("已更新");
+      } catch (err) { toast(err.message); }
+    } else if (act === "save-rename") {
+      const inp = document.querySelector(`input[data-role="rename-input"][data-id="${CSS.escape(id)}"]`);
+      const title = inp?.value?.trim();
+      if (!title) return;
+      try {
+        await callTool("app_update_conversation", { conversation_id: id, title });
+        const c = state.conversations.find((x) => x.id === id);
+        if (c) { c.title = title; c.display_title = title; }
+        renderTree();
+        toast("标题已更新");
+      } catch (err) { toast(err.message); }
+    } else if (act === "save-note") {
+      const inp = document.querySelector(`input[data-role="note-input"][data-id="${CSS.escape(id)}"]`);
+      const note = inp?.value ?? "";
+      try {
+        await callTool("app_update_conversation", { conversation_id: id, custom_note: note });
+        const c = state.conversations.find((x) => x.id === id);
+        if (c) c.custom_note = note;
+        renderTree();
+        toast("备注已保存");
+      } catch (err) { toast(err.message); }
+    } else if (act === "toggle-turn") {
+      const key = btn.dataset.key;
+      if (state.expandedTurns.has(key)) state.expandedTurns.delete(key);
+      else state.expandedTurns.add(key);
+      renderOutline();
+    } else if (act === "attach-turn") {
+      const cid = btn.dataset.cid;
+      const turnNo = Number(btn.dataset.turn);
+      const outline = state.outlineCache.get(cid);
+      const t = (outline?.turns || []).find((x) => x.turn_index === turnNo);
+      if (!t || !app) return;
+      try {
+        await app.updateModelContext({
+          content: [{
+            type: "text",
+            text: `[引用对话轮次 #${t.turn_index}]\n提问：${t.user_text}\n要点：${(t.headings || []).join("；")}\n摘要：${t.assistant_preview}`,
+            _meta: { "com.google.antigravity/ui": { label: `第${t.turn_index}轮摘要` } },
+          }],
+        });
+        toast("已引用到输入框上下文");
+      } catch (err) { toast(err.message); }
+    } else if (act === "pin-mem") {
+      try {
+        await callTool("app_toggle_pin_memory", { memory_id: id });
+        await reloadMemories();
+      } catch (err) { toast(err.message); }
+    } else if (act === "edit-mem") {
+      const m = state.memories.find((x) => x.id === id);
+      if (m) {
+        state.editingMem = { ...m };
+        renderMemForm();
+      }
+    } else if (act === "del-mem") {
+      if (!window.confirm("确定删除这条记忆？")) return;
+      try {
+        await callTool("app_delete_memory", { memory_id: id });
+        await reloadMemories();
+        toast("已删除");
+      } catch (err) { toast(err.message); }
+    } else if (act === "inject-mem") {
+      const m = state.memories.find((x) => x.id === id);
+      if (!m || !app) return;
+      try {
+        await app.updateModelContext({
+          content: [{
+            type: "text",
+            text: `[跨会话记忆 · ${CAT_LABELS[m.category] || "笔记"}] ${m.title}\n${m.content}`,
+            _meta: { "com.google.antigravity/ui": { label: m.title } },
+          }],
+        });
+        toast("已注入当前对话上下文");
+      } catch (err) { toast(err.message); }
+    }
+  });
+}
+
+let pollTimer = null;
+
+async function pollActiveConversation(forceReload = false) {
+  if (!app || document.hidden) return;
+  try {
+    const info = await callTool("app_poll_active", {
+      host_conversation_id: state.hostConvId || "",
+    });
+    const cid = info?.conversation_id || "";
+    if (!cid) return;
+    const sig = `${cid}:${info.mtime_ns || 0}:${info.turn_count || 0}:${info.step_count || 0}`;
+    const changedConv = cid !== state.activeConvId;
+    state.activeConvId = cid;
+
+    if (forceReload || (state.autoFollowActive && sig !== state.lastPolledSig)) {
+      state.lastPolledSig = sig;
+      if (state.autoFollowActive) {
+        if (changedConv) {
+          state.selectedBranchId = "all";
+          state.selectedTurnIndex = null;
+          state.focusNodeTurn = null;
+          state.editingNode = false;
+        }
+        state.selectedConvId = cid;
+        const outline = await loadOutline(cid, true);
+        if (outline && outline.exists) {
+          const cObj = state.conversations.find((c) => c.id === cid);
+          if (cObj) {
+            cObj.turn_count = outline.turn_count;
+            cObj.step_count = outline.step_count;
+            cObj.latest_input_tokens = outline.latest_input_tokens;
+            cObj.health = outline.health;
+          }
+        }
+        updateHeaderHealth();
+        if (state.tab === "outline") renderOutline();
+        else if (state.tab === "tree") renderSplitPreview();
+      }
+    }
+  } catch {
+    // Ignore transient poll errors silently
+  }
+}
+
+async function init() {
+  bindEvents();
+  if (!App) {
+    setStatus("SDK 加载失败");
+    return;
+  }
+  app = new App({ name: "对话工作台", version: "0.1.0" }, {});
+
+  // Register handlers BEFORE connect()
+  app.ontoolinput = () => {};
+  app.ontoolresult = (result) => {
+    if (result?.structuredContent) applySnapshot(result.structuredContent);
+  };
+  app.onhostcontextchanged = (ctx) => {
+    if (ctx?.theme) applyDocumentTheme(ctx.theme);
+    if (ctx?.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
+    const hcid = ctx?.conversationId || ctx?.threadId || "";
+    if (hcid) {
+      state.hostConvId = String(hcid);
+      if (state.autoFollowActive) pollActiveConversation(true);
+    }
+  };
+
+  await app.connect();
+  const ctx = app.getHostContext();
+  if (ctx?.theme) applyDocumentTheme(ctx.theme);
+  if (ctx?.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
+  state.hostConvId = String(ctx?.conversationId || ctx?.threadId || "");
+  state.caps = app.getHostCapabilities() || {};
+
+  // Entrypoint launches send {} — fetch live state immediately
+  await refreshState(true);
+  await pollActiveConversation(true);
+
+  window.addEventListener("focus", () => pollActiveConversation(false));
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) pollActiveConversation(false);
+  });
+  clearInterval(pollTimer);
+  pollTimer = setInterval(() => pollActiveConversation(false), 3000);
+}
+
+init().catch((err) => {
+  console.error(err);
+  setStatus(`初始化错误：${err.message}`);
+});
+  </script>
+</body>
+</html>

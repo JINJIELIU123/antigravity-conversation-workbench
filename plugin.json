@@ -1,0 +1,12 @@
+{
+  "name": "conversation-workbench",
+  "displayName": "对话工作台",
+  "version": "0.1.0",
+  "description": "Antigravity 桌面端树状对话管理、长对话大纲目录、本地 SQLite 跨会话记忆与一键交接换新对话工作台。",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开对话工作台，整理我的历史对话分组",
+    "查看当前长对话的大纲目录和健康度，并准备交接摘要",
+    "搜索我之前保存的跨会话记忆"
+  ]
+}
