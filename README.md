@@ -1,4 +1,5 @@
 # Conversation Workbench（对话工作台）
+> 和Gemini一起做科研做到腰酸背疼的时候顺手搞出来的小工具 专治猴子掰玉米——掰了棒丢一棒 希望对你有所帮助 喜欢就给我点个星星 🥳
 
 > A native, zero-dependency Antigravity Desktop plugin for **tree-style conversation management**, **trunk-first interactive branch graphs**, **local SQLite FTS5 cross-session memory**, **auto-following the active chat**, and **one-click handoff**.
 
