@@ -1,0 +1,275 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 560" width="980" height="560">
+  <defs>
+    <style>
+      .f { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Segoe UI", "Microsoft YaHei", sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .shadow { filter: drop-shadow(0 8px 24px rgba(15, 23, 42, 0.10)); }
+    </style>
+    <marker id="arr-cyan" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#0891b2"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arr-orange" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#ea580c"/>
+    </marker>
+    <clipPath id="win-clip">
+      <rect x="20" y="18" width="940" height="524" rx="14"/>
+    </clipPath>
+  </defs>
+
+  <!-- Subtle outer canvas backdrop -->
+  <rect x="0" y="0" width="980" height="560" rx="16" fill="#f1f5f9"/>
+
+  <!-- Main App Window -->
+  <g class="shadow">
+    <rect x="20" y="18" width="940" height="524" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  </g>
+
+  <g clip-path="url(#win-clip)">
+    <!-- App Header -->
+    <rect x="20" y="18" width="940" height="44" fill="#ffffff"/>
+    <line x1="20" y1="62" x2="960" y2="62" stroke="#e2e8f0" stroke-width="1"/>
+    <circle cx="40" cy="40" r="5" fill="#2563eb"/>
+    <text x="53" y="45" class="f" font-size="14" font-weight="700" fill="#0f172a">对话工作台</text>
+    <rect x="134" y="30" width="76" height="20" rx="10" fill="#dcfce7"/>
+    <text x="172" y="44" class="f" font-size="11" font-weight="600" fill="#166534" text-anchor="middle">9轮 · 良好</text>
+
+    <!-- Header Right Actions -->
+    <rect x="822" y="29" width="48" height="22" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="846" y="44" class="f" font-size="11" fill="#334155" text-anchor="middle">刷新</text>
+    <rect x="878" y="29" width="66" height="22" rx="6" fill="#2563eb"/>
+    <text x="911" y="44" class="f" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">一键交接</text>
+
+    <!-- Tabs -->
+    <rect x="20" y="62" width="940" height="34" fill="#ffffff"/>
+    <line x1="20" y1="96" x2="960" y2="96" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="175" y="83" class="f" font-size="12.5" fill="#64748b" text-anchor="middle">树状对话</text>
+    <text x="490" y="83" class="f" font-size="12.5" font-weight="700" fill="#2563eb" text-anchor="middle">对话大纲</text>
+    <line x1="340" y1="95" x2="640" y2="95" stroke="#2563eb" stroke-width="2.5"/>
+    <text x="805" y="83" class="f" font-size="12.5" fill="#64748b" text-anchor="middle">跨会话记忆</text>
+
+    <!-- Outline Selector Toolbar -->
+    <rect x="20" y="96" width="940" height="44" fill="#f8fafc"/>
+    <line x1="20" y1="140" x2="960" y2="140" stroke="#e2e8f0" stroke-width="1"/>
+    <rect x="34" y="105" width="586" height="26" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="46" y="122" class="f" font-size="12" fill="#0f172a">[9轮] 项目架构重构与性能调优</text>
+    <path d="M602,115 L607,120 L612,115" fill="none" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+
+    <!-- Auto-follow toggle -->
+    <rect x="628" y="105" width="76" height="26" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1"/>
+    <text x="666" y="122" class="f" font-size="11.5" font-weight="600" fill="#1d4ed8" text-anchor="middle">跟随主窗口</text>
+
+    <!-- Queue | Graph segmented -->
+    <rect x="712" y="105" width="136" height="26" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="746" y="122" class="f" font-size="11.5" fill="#475569" text-anchor="middle">队列视图</text>
+    <rect x="780" y="106" width="67" height="24" rx="5" fill="#2563eb"/>
+    <text x="813.5" y="122" class="f" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">分支网图</text>
+
+    <!-- Reload btn -->
+    <rect x="856" y="105" width="88" height="26" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="900" y="122" class="f" font-size="11.5" fill="#334155" text-anchor="middle">AI 梳理分支</text>
+
+    <!-- Compact Graph Control Bar -->
+    <rect x="34" y="150" width="912" height="36" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+    <!-- Rail | Net -->
+    <rect x="44" y="156" width="114" height="24" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <rect x="45" y="157" width="56" height="22" rx="5" fill="#2563eb"/>
+    <text x="73" y="172" class="f" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">轨道树</text>
+    <text x="129" y="172" class="f" font-size="11" fill="#475569" text-anchor="middle">全景网图</text>
+
+    <rect x="166" y="156" width="96" height="24" rx="6" fill="#2563eb"/>
+    <text x="214" y="172" class="f" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">折叠已收口 (2)</text>
+
+    <rect x="270" y="156" width="56" height="24" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="298" y="172" class="f" font-size="11" fill="#475569" text-anchor="middle">关联线</text>
+
+    <rect x="334" y="156" width="76" height="24" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1"/>
+    <text x="372" y="172" class="f" font-size="11" font-weight="600" fill="#1d4ed8" text-anchor="middle">聚焦 #7  ✕</text>
+
+    <rect x="836" y="156" width="100" height="24" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="886" y="172" class="f" font-size="11" fill="#334155" text-anchor="middle">分支管理 (4) ▾</text>
+
+    <!-- LEFT PANE: Scrollable Metro-Rail Graph -->
+    <rect x="34" y="196" width="558" height="312" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+
+    <!-- SVG Rails & Curves (Lanes: x=64 [Lane 0 Trunk], x=94 [Lane 1], x=124 [Lane 2]) -->
+    <!-- Trunk spine background -->
+    <line x1="64" y1="226" x2="64" y2="470" stroke="#2563eb" stroke-width="3.2" stroke-opacity="0.22"/>
+
+    <!-- Trunk follow_up solid segments -->
+    <line x1="64" y1="226" x2="64" y2="318" stroke="#2563eb" stroke-width="3.0"/>
+    <line x1="64" y1="318" x2="64" y2="470" stroke="#2563eb" stroke-width="3.0"/>
+
+    <!-- Fork #1 -> Capsule [2] (Lane 1) -->
+    <path d="M 64 226 C 64 249, 94 249, 94 272" fill="none" stroke="#0891b2" stroke-width="2.1" stroke-dasharray="4 3"/>
+    <!-- Merge Capsule [2] -> #4 (single clean curve!) -->
+    <path d="M 94 272 C 94 295, 64 295, 64 318" fill="none" stroke="#0891b2" stroke-width="2.2" marker-end="url(#arr-cyan)"/>
+
+    <!-- Fork #4 -> #5 abandoned (Lane 1, dimmed slightly) -->
+    <path d="M 64 318 C 64 342, 94 342, 94 368" fill="none" stroke="#94a3b8" stroke-width="1.9" stroke-dasharray="3 3" opacity="0.5"/>
+    <!-- Red X terminal cap under #5 -->
+    <line x1="89.5" y1="382.5" x2="98.5" y2="391.5" stroke="#dc2626" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+    <line x1="98.5" y1="382.5" x2="89.5" y2="391.5" stroke="#dc2626" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+
+    <!-- Pivot shoulder curve #4 -> #6 (Lane 2, non-crossing around #5!) -->
+    <path d="M 64 318 C 64 338, 124 328, 124 352 L 124 410" fill="none" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arr-orange)"/>
+
+    <!-- Merge #6 -> #7 (highlighted green merge_back into focus halo) -->
+    <path d="M 124 418 C 124 446, 76 446, 69 462" fill="none" stroke="#16a34a" stroke-width="2.8" marker-end="url(#arr-green)"/>
+
+    <!-- Nodes / Dots / Capsule -->
+    <!-- #1 Trunk -->
+    <circle cx="64" cy="226" r="6.5" fill="#2563eb" stroke="#2563eb" stroke-width="2.5"/>
+    <!-- Collapsed Capsule [2] on Lane 1 -->
+    <rect x="84" y="262" width="20" height="20" rx="10" fill="#ffffff" stroke="#0891b2" stroke-width="2.2"/>
+    <text x="94" y="276" class="f" font-size="10" font-weight="700" fill="#0891b2" text-anchor="middle">2</text>
+    <!-- #4 Trunk -->
+    <circle cx="64" cy="318" r="6.5" fill="#2563eb" stroke="#2563eb" stroke-width="2.5"/>
+    <!-- #5 Abandoned (Lane 1) -->
+    <circle cx="94" cy="368" r="5.5" fill="#ffffff" stroke="#dc2626" stroke-width="2" opacity="0.65"/>
+    <!-- #6 Pivot (Lane 2) -->
+    <circle cx="124" cy="418" r="6" fill="#ea580c" stroke="#ea580c" stroke-width="2.2"/>
+    <!-- #7 Focused Trunk with outer halo ring! -->
+    <circle cx="64" cy="470" r="12" fill="none" stroke="#2563eb" stroke-width="3.2" stroke-opacity="0.30"/>
+    <circle cx="64" cy="470" r="7.5" fill="#2563eb" stroke="#2563eb" stroke-width="2.6"/>
+
+    <!-- RIGHT-SIDE ALIGNED CARDS -->
+    <!-- Card #1 (Trunk, full width) -->
+    <g>
+      <rect x="148" y="206" width="430" height="40" rx="7" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+      <rect x="148" y="206" width="4" height="40" rx="2" fill="#2563eb"/>
+      <rect x="159" y="213" width="24" height="16" rx="4" fill="#e2e8f0"/>
+      <text x="171" y="224.5" class="f" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">#1</text>
+      <rect x="188" y="213" width="30" height="16" rx="4" fill="#dbeafe"/>
+      <text x="203" y="224.5" class="f" font-size="10" font-weight="700" fill="#1d4ed8" text-anchor="middle">主干</text>
+      <text x="225" y="225" class="f" font-size="12" font-weight="600" fill="#0f172a">确定重构目标与性能基线</text>
+      <rect x="524" y="213" width="44" height="16" rx="8" fill="#dcfce7"/>
+      <text x="546" y="224.5" class="f" font-size="10" font-weight="600" fill="#166534" text-anchor="middle">已敲定</text>
+      <text x="159" y="239" class="f" font-size="10.5" fill="#2563eb">主干：架构重构</text>
+    </g>
+
+    <!-- Collapsed Capsule Row (indented 10px) -->
+    <g>
+      <rect x="158" y="256" width="420" height="32" rx="7" fill="#f8fafc" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3"/>
+      <rect x="158" y="256" width="3.5" height="32" rx="2" fill="#0891b2"/>
+      <text x="170" y="276" class="f" font-size="11.5" font-weight="600" fill="#0e7490">▸ 方案选型：缓存与索引策略 <tspan font-size="11" font-weight="400" fill="#64748b">· 2轮 (#2, #3) · 已汇回 · 点击展开</tspan></text>
+    </g>
+
+    <!-- Card #4 (Trunk, full width) -->
+    <g>
+      <rect x="148" y="298" width="430" height="40" rx="7" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+      <rect x="148" y="298" width="4" height="40" rx="2" fill="#2563eb"/>
+      <rect x="159" y="305" width="24" height="16" rx="4" fill="#e2e8f0"/>
+      <text x="171" y="316.5" class="f" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">#4</text>
+      <rect x="188" y="305" width="30" height="16" rx="4" fill="#dbeafe"/>
+      <text x="203" y="316.5" class="f" font-size="10" font-weight="700" fill="#1d4ed8" text-anchor="middle">主干</text>
+      <text x="225" y="317" class="f" font-size="12" font-weight="600" fill="#0f172a">选定本地 SQLite FTS5 方案并落地</text>
+      <rect x="524" y="305" width="44" height="16" rx="8" fill="#dcfce7"/>
+      <text x="546" y="316.5" class="f" font-size="10" font-weight="600" fill="#166534" text-anchor="middle">已敲定</text>
+      <text x="159" y="331" class="f" font-size="10.5" fill="#2563eb">主干：架构重构</text>
+      <text x="242" y="331" class="f" font-size="10.5" font-weight="600" fill="#16a34a">↩ 汇回 #3</text>
+    </g>
+
+    <!-- Card #5 (Abandoned, indented, dashed, dimmed, strikethrough) -->
+    <g opacity="0.58">
+      <rect x="158" y="348" width="420" height="40" rx="7" fill="#fef2f2" stroke="#fca5a5" stroke-width="1" stroke-dasharray="4 3"/>
+      <rect x="158" y="348" width="3.5" height="40" rx="2" fill="#dc2626"/>
+      <rect x="169" y="355" width="24" height="16" rx="4" fill="#fee2e2"/>
+      <text x="181" y="366.5" class="f" font-size="10.5" font-weight="700" fill="#991b1b" text-anchor="middle">#5</text>
+      <text x="200" y="367" class="f" font-size="12" fill="#64748b" text-decoration="line-through">尝试全量内存缓存（内存占用过高）</text>
+      <rect x="524" y="355" width="44" height="16" rx="8" fill="#fee2e2"/>
+      <text x="546" y="366.5" class="f" font-size="10" font-weight="600" fill="#b91c1c" text-decoration="line-through" text-anchor="middle">已废弃</text>
+      <text x="169" y="381" class="f" font-size="10.5" fill="#dc2626">支线：缓存实验  ✕ 方案被推翻</text>
+    </g>
+
+    <!-- Card #6 (Pivot, indented) -->
+    <g>
+      <rect x="158" y="398" width="420" height="40" rx="7" fill="#fff7ed" stroke="#fdba74" stroke-width="1"/>
+      <rect x="158" y="398" width="3.5" height="40" rx="2" fill="#ea580c"/>
+      <rect x="169" y="405" width="24" height="16" rx="4" fill="#ffedd5"/>
+      <text x="181" y="416.5" class="f" font-size="10.5" font-weight="700" fill="#9a3412" text-anchor="middle">#6</text>
+      <text x="200" y="417" class="f" font-size="12" font-weight="600" fill="#0f172a">改用按需懒加载 + WAL 分页查询</text>
+      <rect x="524" y="405" width="44" height="16" rx="8" fill="#dcfce7"/>
+      <text x="546" y="416.5" class="f" font-size="10" font-weight="600" fill="#166534" text-anchor="middle">已敲定</text>
+      <text x="169" y="431" class="f" font-size="10.5" font-weight="600" fill="#ea580c">⚡ 转折 #4</text>
+      <text x="228" y="431" class="f" font-size="10.5" fill="#64748b">· 绕开 #5 拥堵方案，独立泳道</text>
+    </g>
+
+    <!-- Card #7 (Selected + Focused Trunk!) -->
+    <g>
+      <rect x="148" y="448" width="430" height="44" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+      <rect x="148" y="448" width="4.5" height="44" rx="2" fill="#2563eb"/>
+      <rect x="159" y="456" width="24" height="16" rx="4" fill="#bfdbfe"/>
+      <text x="171" y="467.5" class="f" font-size="10.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">#7</text>
+      <rect x="188" y="456" width="30" height="16" rx="4" fill="#2563eb"/>
+      <text x="203" y="467.5" class="f" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">主干</text>
+      <text x="225" y="468" class="f" font-size="12" font-weight="700" fill="#0f172a">完成核心压测与响应时间验证</text>
+      <rect x="524" y="456" width="44" height="16" rx="8" fill="#dcfce7"/>
+      <text x="546" y="467.5" class="f" font-size="10" font-weight="600" fill="#166534" text-anchor="middle">已敲定</text>
+      <text x="159" y="483" class="f" font-size="10.5" fill="#1d4ed8">主干：架构重构</text>
+      <text x="242" y="483" class="f" font-size="10.5" font-weight="600" fill="#16a34a">↩ 汇回 #6</text>
+      <text x="304" y="483" class="f" font-size="10.5" fill="#475569">· 当前聚焦高亮（祖先链 + 汇回边）</text>
+    </g>
+
+    <!-- RIGHT PANE: Always-Visible Node Inspector -->
+    <rect x="604" y="196" width="342" height="312" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <rect x="604" y="196" width="342" height="4" rx="2" fill="#2563eb"/>
+
+    <!-- Inspector Header -->
+    <rect x="618" y="212" width="26" height="18" rx="4" fill="#bfdbfe"/>
+    <text x="631" y="225" class="f" font-size="11" font-weight="700" fill="#1e3a8a" text-anchor="middle">#7</text>
+    <text x="650" y="226" class="f" font-size="13" font-weight="700" fill="#0f172a">完成核心压测与响应时间验证</text>
+
+    <rect x="618" y="238" width="106" height="20" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1"/>
+    <text x="671" y="252" class="f" font-size="10.5" font-weight="600" fill="#1d4ed8" text-anchor="middle">主干：架构重构</text>
+    <rect x="730" y="238" width="46" height="20" rx="10" fill="#dcfce7"/>
+    <text x="753" y="252" class="f" font-size="10.5" font-weight="600" fill="#166534" text-anchor="middle">已敲定</text>
+
+    <!-- Breadcrumbs -->
+    <text x="618" y="279" class="f" font-size="11" fill="#64748b">脉络路径：</text>
+    <rect x="672" y="266" width="26" height="18" rx="4" fill="#e2e8f0"/>
+    <text x="685" y="279" class="f" font-size="10.5" fill="#1e293b" text-anchor="middle">#1</text>
+    <text x="703" y="279" class="f" font-size="11" fill="#94a3b8">→</text>
+    <rect x="716" y="266" width="26" height="18" rx="4" fill="#e2e8f0"/>
+    <text x="729" y="279" class="f" font-size="10.5" fill="#1e293b" text-anchor="middle">#4</text>
+    <text x="747" y="279" class="f" font-size="11" fill="#94a3b8">→</text>
+    <rect x="760" y="266" width="26" height="18" rx="4" fill="#2563eb"/>
+    <text x="773" y="279" class="f" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">#7</text>
+
+    <text x="802" y="279" class="f" font-size="11" font-weight="600" fill="#16a34a">汇回：</text>
+    <rect x="836" y="266" width="26" height="18" rx="4" fill="#dcfce7"/>
+    <text x="849" y="279" class="f" font-size="10.5" font-weight="600" fill="#166534" text-anchor="middle">#6</text>
+
+    <!-- Action buttons -->
+    <rect x="618" y="295" width="122" height="25" rx="6" fill="#2563eb"/>
+    <text x="679" y="311.5" class="f" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">从本轮继续分支探讨</text>
+    <rect x="746" y="295" width="84" height="25" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="788" y="311.5" class="f" font-size="11" fill="#334155" text-anchor="middle">编辑关系/状态</text>
+    <rect x="836" y="295" width="96" height="25" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="884" y="311.5" class="f" font-size="11" fill="#334155" text-anchor="middle">存分支为记忆</text>
+
+    <line x1="618" y1="333" x2="932" y2="333" stroke="#e2e8f0" stroke-width="1"/>
+
+    <!-- Inspector Content -->
+    <text x="618" y="355" class="f" font-size="11.5" font-weight="700" fill="#0f172a">提问：</text>
+    <text x="654" y="355" class="f" font-size="11.5" fill="#334155">按新方案跑一遍基准压测，对比重构前后的</text>
+    <text x="618" y="373" class="f" font-size="11.5" fill="#334155">延迟与内存峰值。</text>
+
+    <rect x="618" y="388" width="314" height="104" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="632" y="408" class="f" font-size="11.5" font-weight="700" fill="#0f172a">关键结论摘要</text>
+    <circle cx="635" cy="427" r="2.5" fill="#2563eb"/>
+    <text x="644" y="431" class="f" font-size="11.5" fill="#334155">P99 查询延迟：420ms → 18ms</text>
+    <circle cx="635" cy="449" r="2.5" fill="#16a34a"/>
+    <text x="644" y="453" class="f" font-size="11.5" fill="#334155">内存占用峰值下降 68%（WAL + 懒加载）</text>
+    <circle cx="635" cy="471" r="2.5" fill="#0891b2"/>
+    <text x="644" y="475" class="f" font-size="11.5" fill="#334155">全部 12 项回归测试与隐私审计通过</text>
+
+    <!-- Footer Statusbar -->
+    <rect x="20" y="514" width="940" height="28" fill="#f8fafc"/>
+    <line x1="20" y1="514" x2="960" y2="514" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="34" y="532" class="f" font-size="10.5" fill="#64748b">12 对话 · 3 文件夹 · 8 记忆 · 独立滚动 &amp; 保持视图位置</text>
+    <text x="946" y="532" class="f" font-size="10.5" fill="#16a34a" text-anchor="end">● 已连接实时同步</text>
+  </g>
+</svg>
